@@ -2,10 +2,10 @@
 
 ## Theo dõi thực hiện
 
-- Mốc hiện tại: M9 — Tạo chuyến đi và nhóm.
-- Đã hoàn thành: M1 — bộ khung; M2 — xác thực thí điểm; M3 — tổ chức; M4 — giáo viên và lớp; M5 — tài liệu lịch sử; M6 — bản nháp AI; M7 — duyệt chuyên gia; M8 — điều chỉnh hoạt động và duyệt giáo viên.
-- Kết quả gần nhất: migration `006_teacher_script_reviews.sql` đã áp dụng vào TEST database; chưa áp dụng migration 005/006 vào DB ứng dụng. `npm test -- --workers=1`: 72/72 pass; `npm run lint`, `npm run typecheck` và `git diff --check` pass. Test AI dùng mock, không gọi DeepSeek thật.
-- Giới hạn/bàn giao: Chưa xác minh gọi DeepSeek thật hoặc chi phí thực tế. Test toàn bộ cần chạy tuần tự do một test cũ M6 đọc draft mới nhất trong DB dùng chung; lần chạy song song có thể lấy nhầm dữ liệu do test M7. Để dùng M8, tài khoản teacher cần `teacherId` khớp hồ sơ `teachers` trong cùng tổ chức. Nếu nội dung lịch sử đổi sau khi kịch bản đã duyệt đủ hai bước, readiness bị vô hiệu hóa bằng fingerprint; hiện chưa có luồng admin tái mở duyệt chuyên gia từ trạng thái `fully_approved`. Phiên M2 vẫn lưu trong bộ nhớ một tiến trình, chưa có giới hạn thử sai. Chưa triển khai M9.
+- Mốc hiện tại: M10 — Nhóm tham gia bằng mã/QR.
+- Đã hoàn thành: M1 — bộ khung; M2 — xác thực thí điểm; M3 — tổ chức; M4 — giáo viên và lớp; M5 — tài liệu lịch sử; M6 — bản nháp AI; M7 — duyệt chuyên gia; M8 — điều chỉnh hoạt động và duyệt giáo viên; M9 — tạo chuyến đi và nhóm.
+- Kết quả gần nhất: migrations `007_trips.sql` và `008_trip_group_guard.sql` đã áp dụng vào TEST database; chưa áp dụng migrations 005–008 vào DB ứng dụng. `npm test -- --workers=1`: 90/90 pass; `npm run lint`, `npm run typecheck`, `npm run build` và `git diff --check` pass. Test AI dùng mock, không gọi DeepSeek thật.
+- Giới hạn/bàn giao: M9 cấp mã chữ, chưa tạo QR, chưa có nhập mã/quét QR hoặc màn hình học sinh (M10). Trước khi tạo chuyến đi, cấu hình `TRIP_JOIN_CODE_SECRET` trong `.env` bằng giá trị ngẫu nhiên ít nhất 32 byte. Mã chỉ hiện lúc cấp; nếu mất phải cấp lại. Mã 8 ký tự cần được bảo vệ bằng giới hạn thử mã khi làm M10. Mỗi nhóm hiện chỉ lưu tên; chưa có thành viên hoặc thông tin cá nhân học sinh. Test toàn bộ cần chạy tuần tự do một test cũ M6 đọc draft mới nhất trong DB dùng chung. Để dùng M8, tài khoản teacher cần `teacherId` khớp hồ sơ `teachers` trong cùng tổ chức. Nếu nội dung lịch sử đổi sau khi kịch bản đã duyệt đủ hai bước, readiness bị vô hiệu; hiện chưa có luồng admin tái mở duyệt chuyên gia từ `fully_approved`. Phiên M2 vẫn lưu trong bộ nhớ một tiến trình, chưa có giới hạn thử sai.
 - Ghi chú/bàn giao: Xem README.md cho lệnh migration và cấu hình tài khoản. DB ứng dụng cổng 5433, DB test 5434, volume riêng; không xóa volume nếu cần giữ dữ liệu.
 
 ## Nguyên tắc thực hiện
@@ -133,6 +133,18 @@
 - Mục tiêu: giáo viên chuẩn bị đoàn tham quan.
 - Việc cần làm: tạo chuyến đi, chọn kịch bản đã duyệt, gắn lớp và nhóm, cấp mã/QR tham gia.
 - Tiêu chí xong: giáo viên tạo, xem lại được chuyến đi và nhóm; chỉ chọn được kịch bản đủ hai bước duyệt. Đối chiếu SPEC: Quản lý tổ chức, Duyệt nội dung, Màn hình người phụ trách.
+- Trạng thái: **Đã hoàn thành ngày 02/12/2026**.
+- Quyết định về quyền: teacher có `organizationId` được tạo và quản lý chuyến đi mình tạo trong tổ chức; admin được tạo trong tổ chức đã chọn và quản lý mọi chuyến; expert/khách bị chặn. Người tạo lưu bằng email tài khoản, không yêu cầu `teacherId` hay thêm liên kết tài khoản–giáo viên M4.
+- Trường chuyến đi: UUID, tổ chức, lớp, kịch bản, email người tạo, tên bắt buộc (tối đa 160 ký tự), thời gian dự kiến tùy chọn (form dùng giờ Việt Nam), trạng thái, sức chứa mỗi nhóm; kèm snapshot kịch bản/nguồn, revision, fingerprint lịch sử/hoạt động và các mốc tạo/cập nhật/bắt đầu/hoàn tất.
+- Quy mô nhóm: người phụ trách tự tạo số nhóm cần dùng; tên nhóm bắt buộc, tối đa 120 ký tự và không trùng trong chuyến đi khi bỏ khoảng trắng đầu/cuối và không phân biệt hoa thường. Sức chứa là số nguyên dương, mặc định form là 6, form giới hạn đến 1.000; server/DB hiện chỉ kiểm tra số nguyên dương trong phạm vi kiểu dữ liệu DB. Phải có ít nhất một nhóm trước khi bắt đầu. Chưa có thành viên nên chưa thực thi giới hạn sức chứa khi tham gia.
+- Duyệt/phiên bản: danh sách chỉ hiện draft sẵn sàng; server action tạo/sửa/bắt đầu gọi `isDraftReadyForTrip`, dùng helper `isScriptReadyForTrip` của M7. Trip lưu snapshot JSONB kịch bản, nguồn, revision và fingerprint. Bắt đầu bị từ chối nếu phiên bản hiện hành không còn qua đủ hai bước hoặc không khớp snapshot đã ghim.
+- Trạng thái chuyến đi: `draft → planned → in_progress → completed`, có thể hủy trước khi hoàn tất. Server kiểm tra quyền/chuyển trạng thái; DB trigger chặn trạng thái sai, sửa nội dung chuyến đi và thay đổi nhóm sau khi bắt đầu.
+- Mã: mã 8 ký tự sinh bằng `node:crypto`, HMAC-SHA256 với `TRIP_JOIN_CODE_SECRET` trong `.env`; chỉ lưu HMAC, hiển thị mã thô một lần, cấp lại thu hồi mã cũ. Không thêm thư viện QR; M9 chỉ cung cấp mã chữ. Không lưu thành viên hoặc thông tin cá nhân học sinh.
+- Migration additive: `007_trips.sql` thêm bảng chuyến đi/nhóm/mã và FK cùng tổ chức; `008_trip_group_guard.sql` siết trigger đóng băng chuyến đi/nhóm. Cả hai đã chạy trên TEST DB; chưa áp dụng lên DB ứng dụng. Không đổi hoặc xóa dữ liệu M1–M8.
+- Kiểm thử: thêm `tests/trips.spec.ts`, `tests/trip-rules.spec.ts`, `tests/trip-codes.spec.ts`; kiểm tra phân quyền, draft chưa duyệt kể cả gọi trực tiếp server action, trạng thái DB, mã HMAC/thu hồi và phiên bản ghim trên desktop/mobile. Toàn bộ `npm test -- --workers=1`: 90/90 pass; `npm run lint`, `npm run typecheck`, `npm run build`, `git diff --check` pass. Test cũ không bị sửa.
+- Lệnh kiểm thử riêng toàn bộ M9: `npm test -- tests/trips.spec.ts tests/trip-rules.spec.ts tests/trip-codes.spec.ts --workers=1`.
+- Kiểm tra lại khi cập nhật tài liệu ngày 02/12/2026: `npm test -- --workers=1` pass 90/90 (3,4 phút), `npm run lint`, `npm run typecheck` và `git diff --check` pass. Môi trường dùng Node.js 26.13.0; chưa xác nhận lại trên Node.js 24 theo `.nvmrc`. Lần cập nhật tài liệu không chạy lại build; kết quả build ở trên là kết quả bàn giao M9 đã ghi trước đó.
+- Giới hạn/bàn giao M10: chưa làm QR, nhập mã, quét QR, gia nhập nhóm, giới hạn thử mã, thành viên hoặc màn hình học sinh. M10 cần chốt thời hạn mã/cách khôi phục thiết bị và giới hạn thử mã server-side.
 
 ### M10 — Nhóm tham gia bằng mã/QR
 

@@ -51,21 +51,21 @@ export function isScriptReadyForTrip(input: {
     input.teacherApprovedActivityHash === input.currentActivityHash;
 }
 
-export async function isDraftReadyForTrip(draftId: string): Promise<boolean> {
+export async function isDraftReadyForTrip(draftId: string, client?: PoolClient): Promise<boolean> {
   if (!isScriptId(draftId)) return false;
-  const db = getDb();
-  const draftResult = await db.query<{ content: DraftOutput; reviewStatus: ExpertReviewStatus; historyRevision: number }>(
+  const queryable = client ?? getDb();
+  const draftResult = await queryable.query<{ content: DraftOutput; reviewStatus: ExpertReviewStatus; historyRevision: number }>(
     `SELECT content, review_status AS "reviewStatus", history_revision AS "historyRevision"
-     FROM script_drafts WHERE id=$1`, [draftId],
+     FROM script_drafts WHERE id=$1${client ? " FOR SHARE" : ""}`, [draftId],
   );
   const draft = draftResult.rows[0];
   if (!draft || draft.reviewStatus !== "fully_approved") return false;
-  const sources = (await db.query<ReviewSource>(
+  const sources = (await queryable.query<ReviewSource>(
     `SELECT doc.id, COALESCE(doc.title, doc.filename) AS title, COALESCE(doc.source_url, '') AS url, doc.content
      FROM script_draft_sources link JOIN documents doc ON doc.id=link.document_id
      WHERE link.draft_id=$1 ORDER BY doc.id`, [draftId],
   )).rows;
-  const events = (await db.query<Pick<ReviewEvent, "stage" | "historyRevision" | "historyHash" | "activityHash" | "outcome">>(
+  const events = (await queryable.query<Pick<ReviewEvent, "stage" | "historyRevision" | "historyHash" | "activityHash" | "outcome">>(
     `SELECT stage, history_revision AS "historyRevision", history_hash AS "historyHash",
       activity_hash AS "activityHash", outcome
      FROM script_review_events WHERE draft_id=$1 AND stage IN ('expert','teacher')
