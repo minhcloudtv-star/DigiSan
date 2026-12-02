@@ -2,12 +2,12 @@
 
 ## Theo dõi thực hiện
 
-- Mốc hiện tại: M2
-- Đã hoàn thành: M1 — trang chủ tiếng Việt, bộ khung Next.js/TypeScript/Tailwind, test/lint/typecheck/build và hướng dẫn chạy.
-- Đang thực hiện: Chuẩn bị M2; chưa triển khai. Cần chốt cách đăng nhập, cấp tài khoản và quyền ban đầu trước khi lập kế hoạch code.
-- Kết quả test/lint: 02/12/2026, Node.js 24.23.0; `npm test`: 2/2 pass (Chromium desktop/mobile); `npm run lint`: pass, không warning; `npm run typecheck`: pass; `npm run build`: pass. Dev và production (`npm start`) khởi động được, trang chủ trả HTTP 200.
-- Vướng mắc: Turbopack bị chặn mở cổng nội bộ trong môi trường kiểm tra; scripts dev/build dùng Webpack và đã pass. Cài đặt ban đầu dùng npm trên Node 26 của máy; toàn bộ kiểm tra thực hiện bằng Node 24.23.0.
-- Ghi chú/bàn giao: Lệnh và phiên bản thực tế ở AGENTS.md, hướng dẫn ở README.md. Không cần API key cho M1. Test điện thoại là mô phỏng kích thước trên Chromium. Chưa cài backend/DB/AI.
+- Mốc hiện tại: M3
+- Đã hoàn thành: M1 — bộ khung chạy được; M2 — đăng nhập, phiên và kiểm tra quyền người phụ trách.
+- Đang thực hiện: Chuẩn bị M3; chưa triển khai. Cần chốt trường hồ sơ nhà trường/đơn vị, quyền quản lý và phương án lưu dữ liệu trước khi code.
+- Kết quả test/lint: 02/12/2026, Node.js 24.23.0; `npm test`: 22/22 pass trên Chromium desktop/mobile sau khi bổ sung các tình huống lỗi và thao tác ngược (gồm 2 test M1 giữ nguyên); `M2_TEST_PRODUCTION=1 npm test`: 16/16 pass, gồm cookie Secure; `npm run lint`, `npm run typecheck`, `npm run build`: pass. `npm run auth:hash` đã chạy thử qua terminal với dữ liệu kiểm thử.
+- Vướng mắc: Không có lỗi chặn nghiệm thu M2. Dev/build tiếp tục dùng Webpack theo M1.
+- Ghi chú/bàn giao: Xem README.md để tạo hash và cấu hình AUTH_ACCOUNTS trong .env. Chưa tạo tài khoản thật. Phiên lưu trong bộ nhớ một tiến trình, restart mất phiên; cần kho phiên dùng chung và giới hạn thử sai trước khi mở công khai/nhiều tiến trình. Chưa cài backend/DB/AI.
 
 ## Nguyên tắc thực hiện
 
@@ -42,6 +42,15 @@
 - Tiêu chí xong: khởi động được trang chủ; test kiểm tra trang chủ pass; test, lint và build chạy thành công bằng scripts đã cấu hình.
 
 ### M2 — Đăng nhập người phụ trách
+
+- Trạng thái: **Đã hoàn thành ngày 02/12/2026** theo phương án thí điểm đã duyệt.
+- Quyết định: email/mật khẩu; tài khoản cấp sẵn qua AUTH_ACCOUNTS phía server, mật khẩu dạng salt:hash scrypt; không thêm thư viện, dùng node:crypto và Next.js Server Actions.
+- Quyền ban đầu: admin, teacher, expert đều vào /staff; chỉ admin xem nội dung /staff/admin. Chưa chốt quyền nghiệp vụ của các mốc sau.
+- Phiên: token ngẫu nhiên 32 byte, kho phiên giữ hash token trong bộ nhớ server; hết hạn sau 8 giờ; đăng xuất thu hồi phiên và xóa cookie. Cookie HttpOnly, SameSite=Lax, Secure ở production; production cần HTTPS.
+- Kết quả: đăng nhập hợp lệ, lỗi đăng nhập, giữ phiên khi tải lại, chặn khách/token giả, phân quyền ba vai trò và thu hồi cookie cũ sau đăng xuất đều được kiểm tra. Hết hạn được kiểm tra trực tiếp ở kho phiên bằng thời gian mô phỏng.
+- Kiểm thử bổ sung: tests/auth-errors.spec.ts kiểm tra bỏ trống từng ô/cả hai kể cả bỏ kiểm tra trình duyệt, email sai định dạng, nhập sai rồi sửa đúng, mở login khi đã đăng nhập, quay lại/tải lại sau đăng xuất và tab khác mất quyền sau đăng xuất. Tổng cộng 22/22 test dev pass; lint pass, mã thoát 0. Bộ production 16/16 pass trước khi bổ sung file test lỗi; chưa chạy lại 22 test trên production.
+- Hồi quy: tests/home.spec.ts không bị sửa và cả hai test M1 tiếp tục pass. Lần test M2 đầu có lỗi bộ chọn alert trùng route announcer Next.js; đã đặt tên truy cập riêng và sửa bộ chọn trong test mới.
+- Giới hạn đã duyệt: chưa đăng ký/quên mật khẩu/quản lý tài khoản; cấu hình tài khoản cần restart; kho phiên chỉ dùng một tiến trình. Không có thay đổi schema DB.
 
 - Phụ thuộc: M1; chốt cách đăng nhập, cấp tài khoản và quyền ban đầu.
 - Mục tiêu: người phụ trách truy cập bằng tài khoản.

@@ -8,7 +8,9 @@
     "start": "next start",
     "lint": "eslint . --max-warnings=0",
     "test": "playwright test",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "auth:hash": "node scripts/hash-password.mjs",
+    "test:auth": "playwright test tests/auth.spec.ts"
   },
   "dependencies": {
     "next": "16.4.6",

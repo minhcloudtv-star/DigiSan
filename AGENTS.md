@@ -11,11 +11,22 @@ Web App hỗ trợ học sinh tìm hiểu di sản và giáo viên tổ chức h
 - Dev/build dùng Webpack vì Turbopack gặp lỗi mở cổng nội bộ trong môi trường kiểm tra.
 - Backend/DB và AI dự kiến cho mốc sau, chưa cài: Python, FastAPI, PostgreSQL, pgvector, LLM/RAG.
 
+## M2 — Xác thực thí điểm
+- Không thêm thư viện: dùng `node:crypto` (scrypt, token ngẫu nhiên), Next.js Server Actions và cookie.
+- Tài khoản cấp sẵn qua `AUTH_ACCOUNTS` trong `.env`; mật khẩu là salt:hash, không lưu mật khẩu thô.
+- Vai trò: admin, teacher, expert; cả ba vào /staff, chỉ admin xem nội dung /staff/admin.
+- Phiên trong bộ nhớ một tiến trình, hết hạn 8 giờ, đăng xuất thu hồi phía server; restart mất phiên.
+- Cookie HttpOnly, SameSite=Lax, Secure ở production (cần HTTPS).
+- Chưa dùng DB; cần kho phiên dùng chung và giới hạn thử sai trước khi triển khai công khai/nhiều tiến trình.
+
 ## Lệnh
 Chạy tại thư mục gốc với Node.js 24 (`nvm use` nếu có nvm).
 - Cài dependencies theo lockfile: `npm ci`
 - Cài trình duyệt kiểm thử lần đầu: `npx playwright install chromium`
 - Chạy dev: `npm run dev` — mở http://localhost:3000
+- Tạo hash mật khẩu bằng nhập kín: `npm run auth:hash`
+- Test riêng M2: `npm run test:auth`
+- Test production sau build: `M2_TEST_PRODUCTION=1 npm test`
 - Test: `npm test` — tự bật server kiểm thử tại 127.0.0.1:3100; cần cổng 3100 trống.
 - Lint: `npm run lint` — không chấp nhận warning.
 - Kiểm tra kiểu: `npm run typecheck`
