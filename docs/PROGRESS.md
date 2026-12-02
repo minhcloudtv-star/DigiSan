@@ -2,12 +2,12 @@
 
 ## Theo dõi thực hiện
 
-- Mốc hiện tại: M1
-- Đã hoàn thành:
-- Đang thực hiện:
-- Kết quả test/lint:
-- Vướng mắc:
-- Ghi chú/bàn giao:
+- Mốc hiện tại: M2
+- Đã hoàn thành: M1 — trang chủ tiếng Việt, bộ khung Next.js/TypeScript/Tailwind, test/lint/typecheck/build và hướng dẫn chạy.
+- Đang thực hiện: Chuẩn bị M2; chưa triển khai. Cần chốt cách đăng nhập, cấp tài khoản và quyền ban đầu trước khi lập kế hoạch code.
+- Kết quả test/lint: 02/12/2026, Node.js 24.23.0; `npm test`: 2/2 pass (Chromium desktop/mobile); `npm run lint`: pass, không warning; `npm run typecheck`: pass; `npm run build`: pass. Dev và production (`npm start`) khởi động được, trang chủ trả HTTP 200.
+- Vướng mắc: Turbopack bị chặn mở cổng nội bộ trong môi trường kiểm tra; scripts dev/build dùng Webpack và đã pass. Cài đặt ban đầu dùng npm trên Node 26 của máy; toàn bộ kiểm tra thực hiện bằng Node 24.23.0.
+- Ghi chú/bàn giao: Lệnh và phiên bản thực tế ở AGENTS.md, hướng dẫn ở README.md. Không cần API key cho M1. Test điện thoại là mô phỏng kích thước trên Chromium. Chưa cài backend/DB/AI.
 
 ## Nguyên tắc thực hiện
 
@@ -23,6 +23,18 @@
 ## Các mốc
 
 ### M1 — Bộ khung chạy được
+
+- Trạng thái: **Đã hoàn thành ngày 02/12/2026**.
+- Kết quả: trang chủ tiếng Việt chạy được ở dev và production (HTTP 200); `npm test` 2/2 pass trên Chromium desktop/mobile; `npm run lint`, `npm run typecheck` và `npm run build` pass. Test và lint đã được tự chạy lại để xác minh, cả hai trả mã thoát 0.
+- Quyết định thư viện và công cụ:
+  - Next.js 16.4.6 (App Router), React/React DOM 19.3.0: dựng nền giao diện và định tuyến theo stack đã duyệt.
+  - TypeScript 5.9.3 cùng bộ khai báo kiểu Node/React: kiểm tra kiểu trong quá trình phát triển.
+  - Tailwind CSS 4.3.3, @tailwindcss/postcss 4.3.3 và PostCSS 8.5.34: xây dựng giao diện thích ứng, tích hợp CSS vào quá trình build.
+  - Playwright 1.65.2 và Chromium: kiểm tra trang chủ trên trình duyệt thật ở desktop và kích thước điện thoại; chưa cần thêm Vitest cho phạm vi M1.
+  - ESLint 9.39.5 và eslint-config-next 16.4.6: kiểm tra quy tắc Next.js/TypeScript; lint không chấp nhận warning.
+  - Node.js 24.x, đã kiểm tra với 24.23.0; npm và package-lock.json: thống nhất runtime và cài lại dependencies bằng `npm ci`.
+  - Dùng Webpack có sẵn trong Next.js cho dev/build vì Turbopack gặp lỗi mở cổng nội bộ trong môi trường kiểm tra.
+  - Dùng font hệ thống để không phụ thuộc tải font ngoài; chưa cài backend, DB, AI hoặc thư viện nghiệp vụ vì chưa cần cho M1.
 
 - Phụ thuộc: chưa có; cần chốt stack và công cụ test/lint trước khi code.
 - Mục tiêu: có project và trang chủ chạy được.
