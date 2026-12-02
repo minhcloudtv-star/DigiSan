@@ -25,13 +25,17 @@ Web App hỗ trợ học sinh tìm hiểu di sản và giáo viên tổ chức h
 - Hồ sơ: UUID, mã duy nhất tối đa 40 ký tự Latin/số/gạch ngang/gạch dưới (chuẩn hóa chữ hoa), tên tối đa 200, loại school/education_unit, địa chỉ tùy chọn tối đa 500.
 - PostgreSQL lưu bền vững; db/migrations/001_organizations.sql được theo dõi bằng schema_migrations.
 - DATABASE_URL dùng cho app; TEST_DATABASE_URL dùng cho Playwright và migration test, phải riêng biệt, tên DB kết thúc _test. Không dùng DB thật cho test.
-- Chưa có xóa hoặc liên kết tài khoản/giáo viên/lớp với tổ chức.
+- Chưa có xóa; tài khoản chưa liên kết với tổ chức/giáo viên/lớp. Giáo viên và lớp đã liên kết với tổ chức từ M4.
 
 ## M4 — Giáo viên và lớp
 - Migration 002 thêm teachers/classes, giữ nguyên bảng/dữ liệu organizations; lớp tham chiếu tổ chức và tùy chọn giáo viên cùng tổ chức.
 - Hồ sơ giáo viên: tên bắt buộc, email tùy chọn; lớp: tên bắt buộc, khối/năm học tùy chọn.
 - Admin-only theo chính sách M3 vì cấu hình tài khoản hiện chưa có ID bền vững để liên kết giáo viên; teacher/expert/khách bị chặn.
 - Chưa có xóa, nhiều giáo viên/lớp, hoặc liên kết account-teacher.
+
+## M5 — Tài liệu lịch sử
+- Admin tải và đọc lại tài liệu văn bản `.txt` UTF-8, giới hạn 1 MB; nội dung và hồ sơ lưu trong PostgreSQL bằng migration `003_documents.sql`.
+- Teacher/expert chưa có quyền quản lý tài liệu.
 
 ## Lệnh
 Chạy tại thư mục gốc với Node.js 24 (`nvm use` nếu có nvm).
@@ -61,8 +65,9 @@ Chạy tại thư mục gốc với Node.js 24 (`nvm use` nếu có nvm).
 - Trước khi code, tóm tắt kế hoạch và chờ tôi đồng ý.
 
 ## Tài liệu liên quan
-@./SPEC.md
-@./PROGRESS.md
+- Đặc tả: `docs/SPEC.md`
+- Tiến độ và các mốc: `docs/PROGRESS.md`
+- Kiến trúc hiện tại: `docs/ARCHITECTURE.md`
 
 <!-- BEGIN:nextjs-agent-rules -->
 
