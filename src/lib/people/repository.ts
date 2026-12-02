@@ -10,6 +10,10 @@ export async function findTeacher(id: string): Promise<Teacher | null> {
   if (!isPersonId(id)) return null;
   return (await getDb().query<Teacher>("SELECT id,organization_id AS \"organizationId\",name,email FROM teachers WHERE id=$1", [id])).rows[0] ?? null;
 }
+export async function findTeacherInOrganization(id: string, organizationId: string): Promise<Teacher | null> {
+  if (!isPersonId(id)) return null;
+  return (await getDb().query<Teacher>("SELECT id,organization_id AS \"organizationId\",name,email FROM teachers WHERE id=$1 AND organization_id=$2", [id, organizationId])).rows[0] ?? null;
+}
 export async function saveTeacher(data: TeacherInput, id?: string) {
   const result = await getDb().query<{ id: string }>(id
     ? "UPDATE teachers SET organization_id=$1,name=$2,email=$3 WHERE id=$4 RETURNING id"

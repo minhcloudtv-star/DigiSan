@@ -138,7 +138,7 @@ npm run db:migrate:test
 npm run dev
 ```
 
-Trong khu vực người phụ trách mở Giáo viên hoặc Lớp. Tạo giáo viên trong một tổ chức, sau đó tạo lớp trong cùng tổ chức và chọn giáo viên; tải lại trang để xác nhận lưu bền vững. Tài khoản hiện chưa liên kết với hồ sơ giáo viên, nên quyền M4 theo chính sách admin-only của M3.
+Trong khu vực người phụ trách mở Giáo viên hoặc Lớp. Tạo giáo viên trong một tổ chức, sau đó tạo lớp trong cùng tổ chức và chọn giáo viên; tải lại trang để xác nhận lưu bền vững. Ở M4 tài khoản chưa liên kết hồ sơ; M8 bổ sung liên kết teacher qua `teacherId` trong `AUTH_ACCOUNTS`.
 
 ```bash
 npm run test:people
@@ -184,3 +184,33 @@ npm run lint
 npm run typecheck
 npm run build
 ```
+
+## M7–M8 — Duyệt kịch bản hai bước
+
+Áp dụng migrations `005_script_expert_reviews.sql` và `006_teacher_script_reviews.sql` cho DB cần dùng:
+
+```bash
+npm run db:migrate
+npm run db:migrate:test
+```
+
+Migrations giữ nguyên dữ liệu M1–M6; migration 006 mở rộng chính bảng lịch sử duyệt M7. Tài khoản chuyên gia cần `organizationId` giống tổ chức của draft. Admin phân công chuyên gia theo email tài khoản cùng tổ chức. Chuyên gia được giao duyệt nội dung lịch sử; mỗi lần duyệt, yêu cầu sửa hoặc từ chối được lưu thành sự kiện riêng.
+
+Giáo viên cần `organizationId` và `teacherId` khớp UUID hồ sơ trong bảng `teachers` cùng tổ chức, ví dụ:
+
+```dotenv
+AUTH_ACCOUNTS='[{"email":"teacher@your-school.example","name":"Tên giáo viên","role":"teacher","organizationId":"UUID_CUA_TO_CHUC","teacherId":"UUID_HO_SO_GIAO_VIEN","passwordHash":"REPLACE_WITH_SALT_AND_HASH"}]'
+```
+
+Giáo viên mở **Kịch bản → Duyệt hoạt động giáo viên**, xem lịch sử và nguồn ở chế độ chỉ đọc, chỉnh tiêu đề/nội dung/câu hỏi/gợi ý hoạt động rồi gửi duyệt bước hai. Các trường lịch sử, nguồn, claims và metadata không được sửa. Mọi giáo viên có hồ sơ hợp lệ trong cùng tổ chức có thể duyệt draft đã qua bước chuyên gia.
+
+`isDraftReadyForTrip` dùng fingerprint hai bước và helper M7 để kiểm tra kịch bản đủ điều kiện; chưa có luồng tạo chuyến đi. Nếu phần lịch sử thay đổi sau khi duyệt đủ hai bước, readiness bị vô hiệu. Hiện chưa có thao tác admin tái mở duyệt chuyên gia từ trạng thái đó.
+
+```bash
+npx playwright test tests/script-reviews.spec.ts tests/teacher-script-review.spec.ts
+npm test -- --workers=1
+npm run lint
+npm run typecheck
+```
+
+Chạy toàn bộ test tuần tự vì một số test M6/M7 đang dùng chung dữ liệu TEST database.
