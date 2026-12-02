@@ -214,3 +214,28 @@ npm run typecheck
 ```
 
 Chạy toàn bộ test tuần tự vì một số test M6/M7 đang dùng chung dữ liệu TEST database.
+
+## M9 — Tạo chuyến đi và nhóm
+
+Trong `.env`, đặt `TRIP_JOIN_CODE_SECRET` bằng giá trị ngẫu nhiên ít nhất 32 byte trước khi tạo chuyến đi. Mã tham gia 8 ký tự được sinh bằng `node:crypto`; DB chỉ lưu HMAC. Mã thô chỉ hiện một lần sau khi cấp; nếu mất, cấp lại sẽ thu hồi mã cũ. M9 chỉ hiển thị mã chữ, chưa có QR, nhập mã hay màn hình học sinh.
+
+Áp dụng migrations `007_trips.sql` và `008_trip_group_guard.sql` cho DB cần dùng:
+
+```bash
+npm run db:migrate
+npm run db:migrate:test
+npm run dev
+```
+
+Teacher tạo chuyến đi trong tổ chức của mình, chọn lớp và kịch bản đủ hai bước duyệt, tạo nhóm và đặt sức chứa tối đa mỗi nhóm. Khi bắt đầu, server kiểm tra lại readiness M8 và fingerprint phiên bản đã ghim. Admin quản lý mọi chuyến đi; expert không truy cập chuyến đi. M9 không lưu thông tin cá nhân học sinh.
+
+Teacher chỉ quản lý chuyến đi mình tạo, nhận diện bằng email tài khoản; không cần `teacherId` cho M9. Admin có thể chọn tổ chức để tạo chuyến đi. Hồ sơ gồm tên (tối đa 160 ký tự), lớp, kịch bản, thời gian dự kiến tùy chọn (giờ Việt Nam), trạng thái và sức chứa mỗi nhóm. Số nhóm do người phụ trách tự tạo; tên nhóm tối đa 120 ký tự và duy nhất trong chuyến đi. Form mặc định 6 học sinh/nhóm, giới hạn đến 1.000; server/DB hiện chỉ kiểm tra sức chứa là số nguyên dương trong phạm vi kiểu dữ liệu DB. Cần ít nhất một nhóm trước khi bắt đầu; kiểm soát số thành viên thực tế thuộc luồng tham gia M10.
+
+```bash
+npm test -- tests/trips.spec.ts tests/trip-rules.spec.ts tests/trip-codes.spec.ts --workers=1
+npm test -- --workers=1
+npm run lint
+npm run typecheck
+```
+
+M10 bổ sung luồng tham gia bằng mã/QR, giới hạn thử mã và xử lý đổi thiết bị; không thuộc M9.

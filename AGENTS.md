@@ -61,6 +61,7 @@ Chạy tại thư mục gốc với Node.js 24 (`nvm use` nếu có nvm).
 - Test: `npm test` — tự bật server kiểm thử tại 127.0.0.1:3100; cần cổng 3100 trống.
 - Test toàn bộ tuần tự (khuyến nghị vì test M6/M7 dùng dữ liệu DB chung): `npm test -- --workers=1`
 - Test duyệt M7/M8: `npx playwright test tests/script-reviews.spec.ts tests/teacher-script-review.spec.ts`
+- Test M9: `npm test -- tests/trips.spec.ts tests/trip-rules.spec.ts tests/trip-codes.spec.ts --workers=1`
 - Lint: `npm run lint` — không chấp nhận warning.
 - Kiểm tra kiểu: `npm run typecheck`
 - Build: `npm run build`
@@ -84,6 +85,15 @@ Chạy tại thư mục gốc với Node.js 24 (`nvm use` nếu có nvm).
 - Kết quả thêm vào `script_review_events`, không ghi đè. `isDraftReadyForTrip` gọi helper M7 `isScriptReadyForTrip` và kiểm tra fingerprint lịch sử/hoạt động hiện tại.
 - Migration `006_teacher_script_reviews.sql` mở rộng cơ chế M7; chạy `npm run db:migrate` trước khi dùng DB ứng dụng.
 - Giới hạn: nếu dữ liệu lịch sử đổi sau `fully_approved`, readiness bị vô hiệu nhưng chưa có luồng admin tái mở duyệt chuyên gia. Chưa triển khai chuyến đi M9.
+
+## M9 — Chuyến đi và nhóm
+- M9 hoàn thành; mốc hiện tại là M10 — nhóm tham gia bằng mã/QR. Chưa thêm thư viện QR.
+- Migrations `007_trips.sql` và `008_trip_group_guard.sql` thêm trips, groups, mã tham gia và DB guards; đã áp dụng TEST DB, DB ứng dụng cần chạy `npm run db:migrate`.
+- Teacher tạo/quản lý chuyến đi của mình trong tổ chức; admin quản lý mọi chuyến; expert/khách bị chặn. Người tạo nhận diện bằng email tài khoản, không cần thêm liên kết M4.
+- Mỗi chuyến ghim snapshot kịch bản, nguồn, revision và fingerprint. Tạo/sửa/bắt đầu gọi `isDraftReadyForTrip` của M8; không viết lại điều kiện duyệt hai bước.
+- Mã 8 ký tự sinh bằng `node:crypto`, chỉ lưu HMAC với `TRIP_JOIN_CODE_SECRET` trong `.env`, và chỉ hiển thị mã thô khi cấp. M9 chỉ có mã chữ, chưa có QR hoặc luồng học sinh M10.
+- Không lưu thành viên hoặc thông tin cá nhân học sinh. Giới hạn thử mã thuộc M10.
+- Nhóm chỉ lưu tên (tối đa 120 ký tự, duy nhất trong chuyến đi); sức chứa là số nguyên dương, form mặc định 6 và giới hạn 1.000 nhưng server/DB chưa áp dụng trần 1.000. Chưa có luồng tham gia để thực thi sức chứa. Cần ít nhất một nhóm trước khi bắt đầu.
 
 ## Tài liệu liên quan
 - Đặc tả: `docs/SPEC.md`
