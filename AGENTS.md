@@ -10,7 +10,7 @@ Web App hỗ trợ học sinh tìm hiểu di sản và giáo viên tổ chức h
 - Lint: ESLint 9.39.5, eslint-config-next 16.4.6.
 - Dev/build dùng Webpack vì Turbopack gặp lỗi mở cổng nội bộ trong môi trường kiểm tra.
 - M3 đã cài: PostgreSQL 17.12 qua Docker Compose (image khóa digest), pg 8.23.1 và @types/pg 8.23.1; Next.js xử lý nghiệp vụ phía server.
-- Chưa cài: Python/FastAPI, pgvector, LLM/RAG.
+- Chưa cài: Python/FastAPI, pgvector, RAG; M6 gọi DeepSeek API qua fetch, không dùng SDK.
 
 ## M2 — Xác thực thí điểm
 - Không thêm thư viện: dùng `node:crypto` (scrypt, token ngẫu nhiên), Next.js Server Actions và cookie.
@@ -36,6 +36,12 @@ Web App hỗ trợ học sinh tìm hiểu di sản và giáo viên tổ chức h
 ## M5 — Tài liệu lịch sử
 - Admin tải và đọc lại tài liệu văn bản `.txt` UTF-8, giới hạn 1 MB; nội dung và hồ sơ lưu trong PostgreSQL bằng migration `003_documents.sql`.
 - Teacher/expert chưa có quyền quản lý tài liệu.
+
+## M6 — Bản nháp kịch bản
+- Dùng DeepSeek `deepseek-flash`, key phía server trong `DEEPSEEK_API_KEY`; test tự động chỉ dùng mock.
+- Admin/teacher/expert làm việc trong phạm vi tổ chức; teacher/expert cần `organizationId` trong `AUTH_ACCOUNTS`.
+- Tối đa 5 bài nguồn HTTPS, 8.000 ký tự/bài, 30.000 input token ước tính, 4.000 output token; ngân sách app tối đa $5/tháng.
+- Đầu ra JSON được kiểm tra server-side. Chưa có duyệt chuyên gia/giáo viên hoặc chat AI trong M6.
 
 ## Lệnh
 Chạy tại thư mục gốc với Node.js 24 (`nvm use` nếu có nvm).

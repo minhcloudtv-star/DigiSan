@@ -4,9 +4,9 @@
 
 - Mốc hiện tại: M6
 - Đã hoàn thành: M1 — bộ khung; M2 — xác thực thí điểm; M3 — tổ chức; M4 — giáo viên và lớp; M5 — tải và đọc tài liệu lịch sử.
-- Đang thực hiện: Chưa bắt đầu M6.
-- Kết quả gần nhất: M5 chạy trên Node.js 26.13.0 trong môi trường kiểm tra; migration test áp dụng `003_documents.sql` thành công; `npm test` toàn bộ 48/48 pass, `npm run lint` pass và `npm run typecheck` pass. Chưa chạy build/production sau M5. Kết quả M1–M4 được ghi ở các mục mốc tương ứng.
-- Vướng mắc: Không có lỗi chặn M5. Dev/build tiếp tục dùng Webpack; test dev đôi lúc ghi log Next.js về stream bị hủy khi điều hướng, nhưng toàn bộ 48 lượt test gần nhất pass. Chưa chạy build/production sau M5.
+- Đang thực hiện: M6 — đã triển khai giao diện, schema và adapter DeepSeek; đang hoàn tất xác minh.
+- Kết quả gần nhất: M5 chạy trên Node.js 26.13.0; M6 migration `004_scripts.sql` đã áp dụng vào DB test và DB ứng dụng, giữ nguyên dữ liệu cũ. `npm test` toàn bộ 58/58 pass; `npm run lint`, `npm run typecheck`, `npm run build`, `git diff --check` pass. DeepSeek thật chưa được gọi vì chưa có key trong `.env`.
+- Vướng mắc: `.env` hiện không có `DEEPSEEK_API_KEY`; automated tests dùng mock và không gọi AI thật. Chưa thể xác minh một lần gọi thật hoặc chi phí dashboard. Dev có log Next.js về stream bị hủy khi điều hướng, dù các test liên quan pass.
 - Ghi chú/bàn giao: Xem README.md cho DB/migration/tài khoản. .env cục bộ có mật khẩu DB ngẫu nhiên (không commit), chưa tạo tài khoản thật. DB ứng dụng cổng 5433, DB test 5434, volume riêng. Phiên M2 vẫn lưu trong bộ nhớ một tiến trình; chưa có giới hạn thử sai. Chưa dựng FastAPI/AI. Không xóa volume nếu cần giữ dữ liệu.
 
 ## Nguyên tắc thực hiện
@@ -93,6 +93,17 @@
 - Kiểm thử mới: `tests/documents.spec.ts` kiểm tra upload/đọc lại từ DB, từ chối PDF/tệp rỗng/tệp quá giới hạn và phân quyền desktop/mobile.
 - Migration đã áp dụng thành công vào DB test. `npm run lint` pass. Toàn bộ `npm test`: 48/48 pass sau khi sửa selector của test M5; phiên bản Node môi trường kiểm tra là 26.13.0 thay vì 24.x theo `.nvmrc`.
 - Giới hạn: chỉ hỗ trợ văn bản UTF-8 `.txt`; chưa có xóa, tải xuống hoặc liên kết tài liệu với tổ chức/kịch bản. Chưa chạy build/production sau M5.
+
+### M6 — AI soạn bản nháp kịch bản
+
+- Trạng thái: **Đã triển khai code; cần chạy thử DeepSeek thật trước khi nghiệm thu mốc.**
+- Quyết định: DeepSeek API qua `fetch` dùng model `deepseek-flash`, không thêm SDK; API key chỉ đọc từ `DEEPSEEK_API_KEY` phía server. Không tự tải URL; người dùng nhập tối đa 5 bài HTTPS với tiêu đề, URL và nội dung.
+- Đầu vào: 8.000 ký tự/bài, tổng tối đa 24.000 byte nguồn; request bị chặn nếu prompt vượt 30.000 byte ước tính. Draft theo tổ chức nguồn; teacher/expert cần `organizationId` trong `AUTH_ACCOUNTS`, admin chọn tổ chức.
+- Đầu ra: JSON phiên bản 1 với tóm tắt, cốt truyện, nhiệm vụ, nguồn hỗ trợ và `unverifiedClaims`; server kiểm tra schema trước khi lưu.
+- Chi phí/lỗi: tối đa 4.000 output token, không retry; app cap $5/tháng với reservation DB, ghi usage và chặn request khi vượt cap. Lỗi thiếu key được chặn trước khi đặt reservation.
+- Schema: `004_scripts.sql` thêm tổ chức/tiêu đề/URL nguồn vào documents và bảng draft, quan hệ nguồn, usage. Tài liệu M5 cũ được giữ nguyên, `organization_id` để NULL cho đến khi admin gán.
+- Kiểm thử mới: `tests/scripts.spec.ts`, `tests/ai-provider.spec.ts`; Playwright truyền cờ mock riêng, không gọi DeepSeek. Toàn bộ 58/58 test pass trên desktop/mobile. Các kiểm tra gồm tạo/lưu draft từ nhiều bài, phân quyền org, validation và nội dung prompt injection được gửi như dữ liệu không tin cậy.
+- Giới hạn: trang tin/URL do người dùng khai báo, app không xác minh độc lập tính chính thống; chưa chạy AI thật vì chưa có key trong `.env`. M6 không gồm duyệt hai bước hoặc chat.
 
 ### M6 — AI soạn bản nháp kịch bản
 

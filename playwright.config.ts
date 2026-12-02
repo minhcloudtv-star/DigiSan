@@ -17,7 +17,7 @@ export default defineConfig({
     { name: "mobile", use: { ...devices["Pixel 7"], defaultBrowserType: "chromium" } },
   ],
   webServer: {
-    env: { AUTH_ACCOUNTS: JSON.stringify(testAccounts), DATABASE_URL: process.env.TEST_DATABASE_FAILURE === "1" ? "postgresql://invalid:invalid@127.0.0.1:1/heritage_test" : process.env.TEST_DATABASE_URL },
+    env: { AUTH_ACCOUNTS: JSON.stringify(testAccounts), PLAYWRIGHT_TEST: "1", AI_MONTHLY_BUDGET_USD: "5", DATABASE_URL: process.env.TEST_DATABASE_FAILURE === "1" ? "postgresql://invalid:invalid@127.0.0.1:1/heritage_test" : process.env.TEST_DATABASE_URL },
     command: process.env.M2_TEST_PRODUCTION === "1"
       ? "npm start -- --hostname 127.0.0.1 --port 3100"
       : "npm run dev -- --hostname 127.0.0.1 --port 3100",
