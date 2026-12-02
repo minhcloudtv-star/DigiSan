@@ -147,3 +147,17 @@ npm run lint
 npm run typecheck
 npm run build
 ```
+
+## M5 — Tải và đọc tài liệu lịch sử
+
+Tài liệu `.txt` UTF-8 tối đa 1 MB được lưu cùng nội dung trong PostgreSQL. Sau khi pull code,
+chạy `npm run db:migrate` và `npm run db:migrate:test` để tạo bảng documents ở DB tương ứng.
+Admin mở **Tài liệu lịch sử**, tải tài liệu rồi chọn tên tài liệu để đọc nội dung đã lưu.
+Teacher/expert chưa có quyền truy cập tài liệu trong M5.
+
+```bash
+npm test
+npm run lint
+```
+
+Playwright tải tệp mẫu và kiểm tra DB riêng qua TEST_DATABASE_URL.

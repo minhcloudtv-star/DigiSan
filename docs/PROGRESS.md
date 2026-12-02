@@ -2,22 +2,22 @@
 
 ## Theo dõi thực hiện
 
-- Mốc hiện tại: M5
-- Đã hoàn thành: M1 — bộ khung; M2 — xác thực thí điểm; M3 — tổ chức; M4 — giáo viên và lớp.
-- Đang thực hiện: Chưa bắt đầu M5.
-- Kết quả test/lint: 02/12/2026, Node.js 24.23.0; toàn bộ M1–M4: `npm test` 42/42 pass; `M2_TEST_PRODUCTION=1 npm test` 42/42 pass. `npm run test:organizations:db-error`: 2/2 pass trên cả dev và production. `npm run lint`, `npm run typecheck`, `npm run build`: pass. Migration chạy thành công trên hai DB và chạy lại không áp dụng trùng. Chromium đọc lại hồ sơ cũ từ một tiến trình app production mới: pass.
-- Vướng mắc: Không có lỗi chặn M4. Dev/build tiếp tục dùng Webpack; quá trình test dev có log framework về stream bị hủy khi điều hướng, bộ production pass.
+- Mốc hiện tại: M6
+- Đã hoàn thành: M1 — bộ khung; M2 — xác thực thí điểm; M3 — tổ chức; M4 — giáo viên và lớp; M5 — tải và đọc tài liệu lịch sử.
+- Đang thực hiện: Chưa bắt đầu M6.
+- Kết quả gần nhất: M5 chạy trên Node.js 26.13.0 trong môi trường kiểm tra; migration test áp dụng `003_documents.sql` thành công; `npm test` toàn bộ 48/48 pass, `npm run lint` pass và `npm run typecheck` pass. Chưa chạy build/production sau M5. Kết quả M1–M4 được ghi ở các mục mốc tương ứng.
+- Vướng mắc: Không có lỗi chặn M5. Dev/build tiếp tục dùng Webpack; test dev đôi lúc ghi log Next.js về stream bị hủy khi điều hướng, nhưng toàn bộ 48 lượt test gần nhất pass. Chưa chạy build/production sau M5.
 - Ghi chú/bàn giao: Xem README.md cho DB/migration/tài khoản. .env cục bộ có mật khẩu DB ngẫu nhiên (không commit), chưa tạo tài khoản thật. DB ứng dụng cổng 5433, DB test 5434, volume riêng. Phiên M2 vẫn lưu trong bộ nhớ một tiến trình; chưa có giới hạn thử sai. Chưa dựng FastAPI/AI. Không xóa volume nếu cần giữ dữ liệu.
 
 ## Nguyên tắc thực hiện
 
 - Căn cứ: SPEC.md đã duyệt; mỗi mốc là một phần việc nhỏ, mục tiêu hoàn thành trong một phiên.
 - Mỗi mốc dùng lại kết quả các mốc phụ thuộc; có dữ liệu kiểm thử để chạy và kiểm tra riêng phần việc của mốc.
-- Trước khi code: tóm tắt kế hoạch và chờ đồng ý theo agent.md.
+- Trước khi code: tóm tắt kế hoạch và chờ đồng ý theo AGENTS.md.
 - Chốt các câu hỏi còn mở liên quan trong SPEC trước khi triển khai mốc; không tự chọn thay người dùng. Duyệt SPEC không đồng nghĩa đã chốt stack hoặc các câu hỏi còn mở.
 - Không xóa file, đổi thư viện hoặc sửa schema DB nếu chưa hỏi; secret/API key dùng .env.
 - Sau mỗi thay đổi chạy test và lint; chỉ đánh dấu hoàn thành khi cả hai pass và đạt tiêu chí của mốc. Ghi lệnh và kết quả vào phần theo dõi.
-- Các lệnh npm trong agent.md là giả định; M1 phải cấu hình và kiểm tra scripts thực tế.
+- Các lệnh npm thực tế được khai báo trong package.json; kiểm tra scripts trước khi hướng dẫn chạy.
 - Tiêu chí nghiệp vụ dưới đây lấy từ SPEC §5; M1 là mốc nền bổ sung theo yêu cầu của người dùng.
 
 ## Các mốc
@@ -87,10 +87,12 @@
 
 ### M5 — Tải và đọc tài liệu lịch sử
 
-- Phụ thuộc: M2; chốt định dạng, nguồn, quyền sử dụng và quyền truy cập tài liệu.
-- Mục tiêu: có tài liệu nguồn cho kịch bản.
-- Việc cần làm: màn hình tải tài liệu, lưu và đọc nội dung thuộc định dạng đã chốt.
-- Tiêu chí xong: tài liệu kiểm thử thuộc định dạng được chấp thuận tải thành công và đọc lại được nội dung. Đối chiếu SPEC: Tài liệu và soạn kịch bản, Màn hình người phụ trách.
+- Trạng thái: **Đã hoàn thành ngày 02/12/2026**.
+- Phạm vi: admin tải và đọc lại văn bản `.txt` UTF-8 tối đa 1 MB; teacher/expert/khách không được truy cập.
+- Lưu trữ: migration `003_documents.sql` thêm bảng `documents` và index thời gian; giữ nguyên migrations, bảng và dữ liệu M1–M4. Nội dung được lưu trong PostgreSQL, không thêm thư viện.
+- Kiểm thử mới: `tests/documents.spec.ts` kiểm tra upload/đọc lại từ DB, từ chối PDF/tệp rỗng/tệp quá giới hạn và phân quyền desktop/mobile.
+- Migration đã áp dụng thành công vào DB test. `npm run lint` pass. Toàn bộ `npm test`: 48/48 pass sau khi sửa selector của test M5; phiên bản Node môi trường kiểm tra là 26.13.0 thay vì 24.x theo `.nvmrc`.
+- Giới hạn: chỉ hỗ trợ văn bản UTF-8 `.txt`; chưa có xóa, tải xuống hoặc liên kết tài liệu với tổ chức/kịch bản. Chưa chạy build/production sau M5.
 
 ### M6 — AI soạn bản nháp kịch bản
 
