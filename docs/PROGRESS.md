@@ -2,12 +2,11 @@
 
 ## Theo dõi thực hiện
 
-- Mốc hiện tại: M6
-- Đã hoàn thành: M1 — bộ khung; M2 — xác thực thí điểm; M3 — tổ chức; M4 — giáo viên và lớp; M5 — tải và đọc tài liệu lịch sử.
-- Đang thực hiện: Chưa bắt đầu M6.
-- Kết quả gần nhất: M5 chạy trên Node.js 26.13.0 trong môi trường kiểm tra; migration test áp dụng `003_documents.sql` thành công; `npm test` toàn bộ 48/48 pass, `npm run lint` pass và `npm run typecheck` pass. Chưa chạy build/production sau M5. Kết quả M1–M4 được ghi ở các mục mốc tương ứng.
-- Vướng mắc: Không có lỗi chặn M5. Dev/build tiếp tục dùng Webpack; test dev đôi lúc ghi log Next.js về stream bị hủy khi điều hướng, nhưng toàn bộ 48 lượt test gần nhất pass. Chưa chạy build/production sau M5.
-- Ghi chú/bàn giao: Xem README.md cho DB/migration/tài khoản. .env cục bộ có mật khẩu DB ngẫu nhiên (không commit), chưa tạo tài khoản thật. DB ứng dụng cổng 5433, DB test 5434, volume riêng. Phiên M2 vẫn lưu trong bộ nhớ một tiến trình; chưa có giới hạn thử sai. Chưa dựng FastAPI/AI. Không xóa volume nếu cần giữ dữ liệu.
+- Mốc hiện tại: M9 — Tạo chuyến đi và nhóm.
+- Đã hoàn thành: M1 — bộ khung; M2 — xác thực thí điểm; M3 — tổ chức; M4 — giáo viên và lớp; M5 — tài liệu lịch sử; M6 — bản nháp AI; M7 — duyệt chuyên gia; M8 — điều chỉnh hoạt động và duyệt giáo viên.
+- Kết quả gần nhất: migration `006_teacher_script_reviews.sql` đã áp dụng vào TEST database; chưa áp dụng migration 005/006 vào DB ứng dụng. `npm test -- --workers=1`: 72/72 pass; `npm run lint`, `npm run typecheck` và `git diff --check` pass. Test AI dùng mock, không gọi DeepSeek thật.
+- Giới hạn/bàn giao: Chưa xác minh gọi DeepSeek thật hoặc chi phí thực tế. Test toàn bộ cần chạy tuần tự do một test cũ M6 đọc draft mới nhất trong DB dùng chung; lần chạy song song có thể lấy nhầm dữ liệu do test M7. Để dùng M8, tài khoản teacher cần `teacherId` khớp hồ sơ `teachers` trong cùng tổ chức. Nếu nội dung lịch sử đổi sau khi kịch bản đã duyệt đủ hai bước, readiness bị vô hiệu hóa bằng fingerprint; hiện chưa có luồng admin tái mở duyệt chuyên gia từ trạng thái `fully_approved`. Phiên M2 vẫn lưu trong bộ nhớ một tiến trình, chưa có giới hạn thử sai. Chưa triển khai M9.
+- Ghi chú/bàn giao: Xem README.md cho lệnh migration và cấu hình tài khoản. DB ứng dụng cổng 5433, DB test 5434, volume riêng; không xóa volume nếu cần giữ dữ liệu.
 
 ## Nguyên tắc thực hiện
 
@@ -96,6 +95,14 @@
 
 ### M6 — AI soạn bản nháp kịch bản
 
+- Trạng thái: **Đã hoàn thành ngày 02/12/2026; chưa xác minh gọi DeepSeek thật.**
+- Quyết định: DeepSeek API qua `fetch` dùng model `deepseek-flash`, không thêm SDK; API key chỉ đọc từ `DEEPSEEK_API_KEY` phía server. Không tự tải URL; người dùng nhập tối đa 5 bài HTTPS với tiêu đề, URL và nội dung.
+- Đầu vào: 8.000 ký tự/bài, tổng tối đa 24.000 byte nguồn; request bị chặn nếu prompt vượt 30.000 byte ước tính. Draft theo tổ chức nguồn; teacher/expert cần `organizationId` trong `AUTH_ACCOUNTS`, admin chọn tổ chức.
+- Đầu ra: JSON phiên bản 1 với tóm tắt, cốt truyện, nhiệm vụ, nguồn hỗ trợ và `unverifiedClaims`; server kiểm tra schema trước khi lưu.
+- Chi phí/lỗi: tối đa 4.000 output token, không retry; app cap $5/tháng với reservation DB, ghi usage và chặn request khi vượt cap. Lỗi thiếu key được chặn trước khi đặt reservation.
+- Schema: `004_scripts.sql` thêm tổ chức/tiêu đề/URL nguồn vào documents và bảng draft, quan hệ nguồn, usage. Tài liệu M5 cũ được giữ nguyên, `organization_id` để NULL cho đến khi admin gán.
+- Kiểm thử mới: `tests/scripts.spec.ts`, `tests/ai-provider.spec.ts`; Playwright truyền cờ mock riêng, không gọi DeepSeek. Mốc ban đầu có 58/58 test pass trên desktop/mobile; lượt hồi quy hiện tại bao gồm M6–M8 và đạt 72/72 khi chạy tuần tự. Các kiểm tra gồm tạo/lưu draft từ nhiều bài, phân quyền org, validation và nội dung prompt injection được gửi như dữ liệu không tin cậy.
+- Giới hạn: trang tin/URL do người dùng khai báo, app không xác minh độc lập tính chính thống; chưa chạy AI thật vì chưa có key trong `.env`. M6 không gồm duyệt hai bước hoặc chat.
 - Phụ thuộc: M5; chốt nhà cung cấp AI, cấu trúc nhiệm vụ và giới hạn nội dung.
 - Mục tiêu: tạo cốt truyện, nhiệm vụ từ tài liệu có sẵn.
 - Việc cần làm: tích hợp AI soạn nháp; lưu, hiển thị bản nháp và tài liệu nguồn.
@@ -103,17 +110,22 @@
 
 ### M7 — Chuyên gia duyệt lịch sử
 
-- Phụ thuộc: M6; chốt quyền chuyên gia và quy tắc duyệt lại.
-- Mục tiêu: hoàn tất bước duyệt nội dung lịch sử.
-- Việc cần làm: màn hình duyệt chuyên gia, lưu kết quả bước một; kiểm tra trạng thái kịch bản.
-- Tiêu chí xong: chuyên gia duyệt được bản nháp; kịch bản chỉ qua bước một vẫn chưa được dùng cho chuyến đi. Đối chiếu SPEC: Duyệt nội dung.
+- Trạng thái: **Đã hoàn thành ngày 02/12/2026.**
+- Quyết định: admin phân công chuyên gia theo email tài khoản thuộc cùng tổ chức; chuyên gia chỉ quyết định bản được giao. Kết quả có ba giá trị: duyệt, yêu cầu sửa, từ chối; yêu cầu sửa/từ chối cần nhận xét. Gửi duyệt lại yêu cầu nội dung lịch sử hoặc nguồn đã đổi.
+- Trạng thái và lưu vết: `awaiting_assignment → pending_expert_review → expert_approved | changes_requested | rejected`. Nội dung/nguồn lịch sử được gắn với `history_revision` và SHA-256; mỗi kết quả ghi một dòng append-only trong `script_review_events`. Server khóa bản nháp, xác minh người được giao, trạng thái, revision và fingerprint; trigger DB chặn chuyển trạng thái sai.
+- Kiểm thử: `tests/script-reviews.spec.ts` kiểm tra phân quyền, gửi lệnh trực tiếp, trạng thái sai, phiên bản cũ, cạnh tranh hai quyết định và tính append-only. Test M7 riêng đạt 8/8 lượt desktop/mobile; nằm trong toàn bộ 72/72 test tuần tự.
+- Giới hạn: migration `005_script_expert_reviews.sql` cần được áp dụng ở DB tương ứng; lịch sử không thể sửa/xóa qua ứng dụng. Phiên bản đăng nhập hiện vẫn là bộ nhớ một tiến trình.
 
 ### M8 — Giáo viên hoàn tất duyệt hoạt động
 
-- Phụ thuộc: M7; chốt giới hạn chỉnh sửa và trường hợp cần chuyên gia duyệt lại.
-- Mục tiêu: kịch bản sẵn sàng cho học sinh.
-- Việc cần làm: màn hình điều chỉnh hoạt động và duyệt bước hai; kiểm tra điều kiện sử dụng.
-- Tiêu chí xong: kịch bản thiếu một bước không đủ điều kiện sử dụng; hoàn tất hai bước thì đủ điều kiện chọn cho chuyến đi. Đối chiếu SPEC: Duyệt nội dung.
+- Trạng thái: **Đã hoàn thành ngày 02/12/2026.**
+- Quyết định giới hạn chỉnh sửa: giáo viên chỉ sửa `tasks[].title`, `tasks[].content`, `tasks[].question`, `tasks[].hints`. Tên kịch bản, tóm tắt, cốt truyện, nguồn, `sourceIds`, `unverifiedClaims` và metadata là chỉ đọc. Server chỉ nhận các trường hoạt động được cho phép và ghép lại với nội dung lịch sử đọc từ DB.
+- Quyết định duyệt lại: sửa hoạt động làm mất hiệu lực lần duyệt giáo viên trước; chuyên gia chỉ cần duyệt lại khi phần lịch sử/nguồn thay đổi. Tài khoản giáo viên được nhận diện bằng `teacherId` trỏ đến hồ sơ `teachers` cùng tổ chức; mọi giáo viên hợp lệ trong tổ chức đều có thể duyệt kịch bản đã qua bước một.
+- Sơ đồ trạng thái cuối: `awaiting_assignment → pending_expert_review → expert_approved → pending_teacher_review → fully_approved`. Chuyên gia có thể kết thúc bước một bằng `changes_requested` hoặc `rejected`; sau khi nội dung lịch sử được sửa, admin gửi lại vào hàng chờ chuyên gia. Giáo viên gửi lại sau khi sửa hoạt động sẽ tạo sự kiện mới và trạng thái quay qua `pending_teacher_review` trước khi đạt `fully_approved`.
+- Fingerprint và điều kiện sử dụng: sự kiện giáo viên lưu `history_hash` và `activity_hash`; không ghi đè lịch sử M7. `isDraftReadyForTrip` đọc trạng thái/snapshot mới nhất và gọi lại `isScriptReadyForTrip` của M7; chỉ trả true nếu trạng thái đủ hai bước và cả hai fingerprint trùng nội dung hiện tại.
+- Migration: `006_teacher_script_reviews.sql` mở rộng bảng sự kiện M7 với stage giáo viên, mã hồ sơ giáo viên và fingerprint hoạt động; thêm hai trạng thái cuối. Đã áp dụng vào TEST database, chưa áp dụng DB ứng dụng. Không thêm thư viện.
+- Kiểm thử: `tests/teacher-script-review.spec.ts` bao gồm trường bị giả mạo, phân quyền/tổ chức, thiếu bước, fingerprint cũ, readiness và gửi form trên desktop/mobile. Toàn bộ `npm test -- --workers=1`: 72/72 pass; `npm run lint`, `npm run typecheck` pass.
+- Giới hạn: nếu nội dung lịch sử đổi sau `fully_approved`, readiness trả false nhưng hiện chưa có thao tác admin tái mở duyệt chuyên gia từ trạng thái đó. Tài khoản teacher chưa có liên kết lớp/chuyến đi; phạm vi duyệt là toàn tổ chức. Chưa tạo chuyến đi (M9).
 
 ### M9 — Tạo chuyến đi và nhóm
 

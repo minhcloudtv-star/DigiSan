@@ -10,7 +10,7 @@ Web App hỗ trợ học sinh tìm hiểu di sản và giáo viên tổ chức h
 - Lint: ESLint 9.39.5, eslint-config-next 16.4.6.
 - Dev/build dùng Webpack vì Turbopack gặp lỗi mở cổng nội bộ trong môi trường kiểm tra.
 - M3 đã cài: PostgreSQL 17.12 qua Docker Compose (image khóa digest), pg 8.23.1 và @types/pg 8.23.1; Next.js xử lý nghiệp vụ phía server.
-- Chưa cài: Python/FastAPI, pgvector, LLM/RAG.
+- M6–M8 không thêm thư viện AI hoặc SDK; DeepSeek gọi qua `fetch`. Chưa cài Python/FastAPI, pgvector hoặc RAG.
 
 ## M2 — Xác thực thí điểm
 - Không thêm thư viện: dùng `node:crypto` (scrypt, token ngẫu nhiên), Next.js Server Actions và cookie.
@@ -25,17 +25,23 @@ Web App hỗ trợ học sinh tìm hiểu di sản và giáo viên tổ chức h
 - Hồ sơ: UUID, mã duy nhất tối đa 40 ký tự Latin/số/gạch ngang/gạch dưới (chuẩn hóa chữ hoa), tên tối đa 200, loại school/education_unit, địa chỉ tùy chọn tối đa 500.
 - PostgreSQL lưu bền vững; db/migrations/001_organizations.sql được theo dõi bằng schema_migrations.
 - DATABASE_URL dùng cho app; TEST_DATABASE_URL dùng cho Playwright và migration test, phải riêng biệt, tên DB kết thúc _test. Không dùng DB thật cho test.
-- Chưa có xóa; tài khoản chưa liên kết với tổ chức/giáo viên/lớp. Giáo viên và lớp đã liên kết với tổ chức từ M4.
+- Chưa có xóa. M6 dùng `organizationId` để giới hạn tài khoản theo tổ chức; M8 bổ sung `teacherId` cho tài khoản giáo viên. Giáo viên và lớp đã liên kết với tổ chức từ M4.
 
 ## M4 — Giáo viên và lớp
 - Migration 002 thêm teachers/classes, giữ nguyên bảng/dữ liệu organizations; lớp tham chiếu tổ chức và tùy chọn giáo viên cùng tổ chức.
 - Hồ sơ giáo viên: tên bắt buộc, email tùy chọn; lớp: tên bắt buộc, khối/năm học tùy chọn.
-- Admin-only theo chính sách M3 vì cấu hình tài khoản hiện chưa có ID bền vững để liên kết giáo viên; teacher/expert/khách bị chặn.
-- Chưa có xóa, nhiều giáo viên/lớp, hoặc liên kết account-teacher.
+- Quyền quản lý giáo viên/lớp vẫn admin-only theo chính sách M3; `teacherId` bổ sung ở M8 chỉ dùng để nhận diện người duyệt bước hai, không cấp quyền quản lý M4. Teacher/expert/khách bị chặn thao tác M4.
+- Chưa có xóa hoặc nhiều giáo viên/lớp. M8 bổ sung liên kết tài khoản giáo viên với hồ sơ bằng `teacherId` trong `AUTH_ACCOUNTS`.
 
 ## M5 — Tài liệu lịch sử
 - Admin tải và đọc lại tài liệu văn bản `.txt` UTF-8, giới hạn 1 MB; nội dung và hồ sơ lưu trong PostgreSQL bằng migration `003_documents.sql`.
 - Teacher/expert chưa có quyền quản lý tài liệu.
+
+## M6 — Bản nháp kịch bản
+- Dùng DeepSeek `deepseek-flash`, key phía server trong `DEEPSEEK_API_KEY`; test tự động chỉ dùng mock.
+- Admin/teacher/expert làm việc trong phạm vi tổ chức; teacher/expert cần `organizationId` trong `AUTH_ACCOUNTS`.
+- Tối đa 5 bài nguồn HTTPS, 8.000 ký tự/bài, 30.000 input token ước tính, 4.000 output token; ngân sách app tối đa $5/tháng.
+- Đầu ra JSON được kiểm tra server-side. Chưa có duyệt chuyên gia/giáo viên hoặc chat AI trong M6.
 
 ## Lệnh
 Chạy tại thư mục gốc với Node.js 24 (`nvm use` nếu có nvm).
@@ -44,6 +50,7 @@ Chạy tại thư mục gốc với Node.js 24 (`nvm use` nếu có nvm).
 - Khởi động DB: `docker compose up -d db db-test` (cần Docker Desktop và cấu hình .env).
 - Migration DB ứng dụng: `npm run db:migrate`
 - Migration DB kiểm thử: `npm run db:migrate:test`
+- M7/M8 dùng migrations `005_script_expert_reviews.sql` và `006_teacher_script_reviews.sql`; đã chạy trên TEST database, DB ứng dụng cần chạy migration trước khi dùng duyệt.
 - Test riêng M4: `npm run test:people`
 - Test riêng M3: `npm run test:organizations`
 - Test DB mất kết nối: `npm run test:organizations:db-error`
@@ -52,6 +59,8 @@ Chạy tại thư mục gốc với Node.js 24 (`nvm use` nếu có nvm).
 - Test riêng M2: `npm run test:auth`
 - Test production sau build: `M2_TEST_PRODUCTION=1 npm test`
 - Test: `npm test` — tự bật server kiểm thử tại 127.0.0.1:3100; cần cổng 3100 trống.
+- Test toàn bộ tuần tự (khuyến nghị vì test M6/M7 dùng dữ liệu DB chung): `npm test -- --workers=1`
+- Test duyệt M7/M8: `npx playwright test tests/script-reviews.spec.ts tests/teacher-script-review.spec.ts`
 - Lint: `npm run lint` — không chấp nhận warning.
 - Kiểm tra kiểu: `npm run typecheck`
 - Build: `npm run build`
@@ -63,6 +72,18 @@ Chạy tại thư mục gốc với Node.js 24 (`nvm use` nếu có nvm).
 - Không xóa file, không đổi thư viện, không sửa schema DB nếu chưa hỏi.
 - Không ghi secret/API key vào code, dùng `.env`.
 - Trước khi code, tóm tắt kế hoạch và chờ tôi đồng ý.
+
+## M7 — Duyệt chuyên gia
+- Admin phân công chuyên gia có tài khoản cùng tổ chức; server chỉ cho người được giao ra quyết định.
+- Kết quả gồm duyệt, yêu cầu sửa, từ chối; hai kết quả sau cần nhận xét.
+- Migration `005_script_expert_reviews.sql` thêm trạng thái, revision, lịch sử append-only và DB trigger chặn chuyển trạng thái sai.
+
+## M8 — Giáo viên duyệt hoạt động
+- Giáo viên cần `teacherId` trong `AUTH_ACCOUNTS`, khớp hồ sơ bảng `teachers` cùng tổ chức. Mọi giáo viên hợp lệ trong tổ chức có thể duyệt kịch bản đã qua bước chuyên gia.
+- Chỉ sửa `tasks[].title`, `tasks[].content`, `tasks[].question`, `tasks[].hints`. Trường lịch sử, nguồn, `sourceIds`, `unverifiedClaims` và metadata chỉ đọc; server ghép các trường hoạt động vào nội dung hiện có từ DB.
+- Kết quả thêm vào `script_review_events`, không ghi đè. `isDraftReadyForTrip` gọi helper M7 `isScriptReadyForTrip` và kiểm tra fingerprint lịch sử/hoạt động hiện tại.
+- Migration `006_teacher_script_reviews.sql` mở rộng cơ chế M7; chạy `npm run db:migrate` trước khi dùng DB ứng dụng.
+- Giới hạn: nếu dữ liệu lịch sử đổi sau `fully_approved`, readiness bị vô hiệu nhưng chưa có luồng admin tái mở duyệt chuyên gia. Chưa triển khai chuyến đi M9.
 
 ## Tài liệu liên quan
 - Đặc tả: `docs/SPEC.md`

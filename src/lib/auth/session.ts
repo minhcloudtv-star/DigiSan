@@ -7,7 +7,7 @@ export async function currentAccount() {
   const token = (await cookies()).get(COOKIE_NAME)?.value;
   const session = token ? readSession(token) : null;
   const account = session ? getAccounts().find((a) => a.email === session.email) : null;
-  return account ? { email: account.email, name: account.name, role: account.role } : null;
+  return account ? { email: account.email, name: account.name, role: account.role, organizationId: account.organizationId, teacherId: account.teacherId } : null;
 }
 export async function requireAccount() {
   const account = await currentAccount();
