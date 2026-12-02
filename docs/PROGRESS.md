@@ -2,12 +2,12 @@
 
 ## Theo dõi thực hiện
 
-- Mốc hiện tại: M3
-- Đã hoàn thành: M1 — bộ khung chạy được; M2 — đăng nhập, phiên và kiểm tra quyền người phụ trách.
-- Đang thực hiện: Chuẩn bị M3; chưa triển khai. Cần chốt trường hồ sơ nhà trường/đơn vị, quyền quản lý và phương án lưu dữ liệu trước khi code.
-- Kết quả test/lint: 02/12/2026, Node.js 24.23.0; `npm test`: 22/22 pass trên Chromium desktop/mobile sau khi bổ sung các tình huống lỗi và thao tác ngược (gồm 2 test M1 giữ nguyên); `M2_TEST_PRODUCTION=1 npm test`: 16/16 pass, gồm cookie Secure; `npm run lint`, `npm run typecheck`, `npm run build`: pass. `npm run auth:hash` đã chạy thử qua terminal với dữ liệu kiểm thử.
-- Vướng mắc: Không có lỗi chặn nghiệm thu M2. Dev/build tiếp tục dùng Webpack theo M1.
-- Ghi chú/bàn giao: Xem README.md để tạo hash và cấu hình AUTH_ACCOUNTS trong .env. Chưa tạo tài khoản thật. Phiên lưu trong bộ nhớ một tiến trình, restart mất phiên; cần kho phiên dùng chung và giới hạn thử sai trước khi mở công khai/nhiều tiến trình. Chưa cài backend/DB/AI.
+- Mốc hiện tại: M4
+- Đã hoàn thành: M1 — bộ khung; M2 — xác thực thí điểm; M3 — quản lý hồ sơ nhà trường/đơn vị.
+- Đang thực hiện: Chuẩn bị M4 — quản lý giáo viên và lớp; chưa triển khai. Cần chốt trường hồ sơ, quan hệ giáo viên/lớp với tổ chức, quyền truy cập và schema trước khi code.
+- Kết quả test/lint: 02/12/2026, Node.js 24.23.0; toàn bộ M1/M2/M3: `npm test` 36/36 pass; `M2_TEST_PRODUCTION=1 npm test` 36/36 pass. `npm run test:organizations:db-error`: 2/2 pass trên cả dev và production. `npm run lint`, `npm run typecheck`, `npm run build`: pass. Migration chạy thành công trên hai DB và chạy lại không áp dụng trùng. Chromium đọc lại hồ sơ cũ từ một tiến trình app production mới: pass.
+- Vướng mắc: Không có lỗi chặn M3. Dev/build tiếp tục dùng Webpack; quá trình test dev có log framework về stream bị hủy khi điều hướng, bộ production pass.
+- Ghi chú/bàn giao: Xem README.md cho DB/migration/tài khoản. .env cục bộ có mật khẩu DB ngẫu nhiên (không commit), chưa tạo tài khoản thật. DB ứng dụng cổng 5433, DB test 5434, volume riêng. Phiên M2 vẫn lưu trong bộ nhớ một tiến trình; chưa có giới hạn thử sai. Chưa dựng FastAPI/AI. Không xóa volume nếu cần giữ dữ liệu.
 
 ## Nguyên tắc thực hiện
 
@@ -58,6 +58,17 @@
 - Tiêu chí xong: tài khoản kiểm thử hợp lệ đăng nhập được; truy cập màn hình đúng quyền đã thống nhất. Đối chiếu SPEC: Đăng nhập và tham gia, Màn hình người phụ trách.
 
 ### M3 — Quản lý nhà trường/đơn vị
+
+- Trạng thái: **Đã hoàn thành ngày 02/12/2026** theo kế hoạch đã duyệt.
+- Phạm vi: admin xem danh sách/chi tiết, tạo/sửa; teacher/expert/khách không có quyền xem hoặc ghi. Chưa xóa, chưa quản lý giáo viên/lớp hoặc liên kết tài khoản với tổ chức.
+- Hồ sơ: UUID tự sinh; mã duy nhất, chuẩn hóa chữ hoa, 1–40 ký tự Latin/số/gạch ngang/gạch dưới; tên bắt buộc tối đa 200; loại nhà trường/đơn vị giáo dục; địa chỉ tùy chọn tối đa 500. Bỏ khoảng trắng đầu/cuối.
+- Quyết định: PostgreSQL 17.12 qua Docker Compose khóa image digest, volume bền vững; pg 8.23.1 để truy vấn có tham số, @types/pg 8.23.1 cho TypeScript. Chưa thêm ORM hoặc FastAPI; nghiệp vụ xử lý trong Next.js phía server theo phương án đã duyệt.
+- Schema: db/migrations/001_organizations.sql, ràng buộc mã duy nhất tại DB; migration chạy trong transaction, khóa chống chạy đồng thời và ghi schema_migrations.
+- Kiểm thử: 14 lượt M3 (desktop/mobile) cùng 22 lượt M1/M2 = 36/36 pass ở dev và production; thêm 2 lượt DB không khả dụng pass ở mỗi chế độ. Bao gồm tạo/sửa, đọc DB thật, mã trùng/ghi đồng thời, dữ liệu sai, ID sai, quyền trang và gửi lại lệnh ghi bằng vai trò thiếu quyền.
+- Lưu bền vững: đã đọc hồ sơ có từ lần chạy trước bằng Chromium sau khi bật một tiến trình production mới.
+- Hồi quy: giữ nguyên tests/home.spec.ts, tests/auth.spec.ts và tests/auth-errors.spec.ts. Test cũ phát hiện lỗi không ổn định ở form đăng nhập; đã sửa code form để chỉ nhận thao tác sau hydration và hiển thị lỗi tại chỗ qua useActionState. Cấu hình test làm nóng các route trước khi chạy trên dev.
+- Bàn giao M4: dùng lại tổ chức đã lưu trong PostgreSQL và cơ chế đăng nhập/kiểm tra quyền M2. Các đề xuất gộp code từ lượt rà soát chỉ là đề xuất, chưa được triển khai.
+- Giới hạn: chưa có phân quyền theo từng trường, phân trang hoặc xử lý xung đột sửa đồng thời; phiên xác thực vẫn có giới hạn một tiến trình của M2. Dữ liệu test giữ ở DB riêng, mã ngẫu nhiên, không dọn DB ứng dụng.
 
 - Phụ thuộc: M2; chốt trường hồ sơ và quyền quản lý.
 - Mục tiêu: quản lý tổ chức giáo dục.

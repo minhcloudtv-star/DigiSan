@@ -9,7 +9,8 @@ Web App hỗ trợ học sinh tìm hiểu di sản và giáo viên tổ chức h
 - Test: Playwright 1.65.2, Chromium; desktop và kích thước điện thoại.
 - Lint: ESLint 9.39.5, eslint-config-next 16.4.6.
 - Dev/build dùng Webpack vì Turbopack gặp lỗi mở cổng nội bộ trong môi trường kiểm tra.
-- Backend/DB và AI dự kiến cho mốc sau, chưa cài: Python, FastAPI, PostgreSQL, pgvector, LLM/RAG.
+- M3 đã cài: PostgreSQL 17.12 qua Docker Compose (image khóa digest), pg 8.23.1 và @types/pg 8.23.1; Next.js xử lý nghiệp vụ phía server.
+- Chưa cài: Python/FastAPI, pgvector, LLM/RAG.
 
 ## M2 — Xác thực thí điểm
 - Không thêm thư viện: dùng `node:crypto` (scrypt, token ngẫu nhiên), Next.js Server Actions và cookie.
@@ -19,10 +20,22 @@ Web App hỗ trợ học sinh tìm hiểu di sản và giáo viên tổ chức h
 - Cookie HttpOnly, SameSite=Lax, Secure ở production (cần HTTPS).
 - Chưa dùng DB; cần kho phiên dùng chung và giới hạn thử sai trước khi triển khai công khai/nhiều tiến trình.
 
+## M3 — Tổ chức
+- Admin được xem danh sách/chi tiết, tạo và sửa tổ chức; teacher/expert/khách bị chặn cả ở thao tác ghi.
+- Hồ sơ: UUID, mã duy nhất tối đa 40 ký tự Latin/số/gạch ngang/gạch dưới (chuẩn hóa chữ hoa), tên tối đa 200, loại school/education_unit, địa chỉ tùy chọn tối đa 500.
+- PostgreSQL lưu bền vững; db/migrations/001_organizations.sql được theo dõi bằng schema_migrations.
+- DATABASE_URL dùng cho app; TEST_DATABASE_URL dùng cho Playwright và migration test, phải riêng biệt, tên DB kết thúc _test. Không dùng DB thật cho test.
+- Chưa có xóa hoặc liên kết tài khoản/giáo viên/lớp với tổ chức.
+
 ## Lệnh
 Chạy tại thư mục gốc với Node.js 24 (`nvm use` nếu có nvm).
 - Cài dependencies theo lockfile: `npm ci`
 - Cài trình duyệt kiểm thử lần đầu: `npx playwright install chromium`
+- Khởi động DB: `docker compose up -d db db-test` (cần Docker Desktop và cấu hình .env).
+- Migration DB ứng dụng: `npm run db:migrate`
+- Migration DB kiểm thử: `npm run db:migrate:test`
+- Test riêng M3: `npm run test:organizations`
+- Test DB mất kết nối: `npm run test:organizations:db-error`
 - Chạy dev: `npm run dev` — mở http://localhost:3000
 - Tạo hash mật khẩu bằng nhập kín: `npm run auth:hash`
 - Test riêng M2: `npm run test:auth`
