@@ -126,3 +126,24 @@ Playwright chỉ dùng TEST_DATABASE_URL, từ chối URL trùng DB ứng dụng
 DB kết thúc `_test`. Test tạo mã ngẫu nhiên riêng, không xóa dữ liệu thật; dữ liệu test
 được giữ trong DB test. Test mất kết nối chạy server riêng với URL không khả dụng,
 không dừng hoặc sửa DB đang dùng. Lỗi tải/lưu hiển thị thông báo chung, không lộ kết nối.
+
+
+## M4 — Quản lý giáo viên và lớp
+
+Migration `002_people.sql` chỉ thêm bảng `teachers` và `classes`, khóa ngoại tới tổ chức hiện có và chỉ mục tổ chức; không sửa/xóa dữ liệu M3. Lớp thuộc một tổ chức, giáo viên phụ trách là tùy chọn và phải thuộc cùng tổ chức. Giáo viên có tên và email tùy chọn; lớp có tên, khối/năm học tùy chọn. Admin quản lý; teacher/expert/khách bị chặn.
+
+```bash
+npm run db:migrate
+npm run db:migrate:test
+npm run dev
+```
+
+Trong khu vực người phụ trách mở Giáo viên hoặc Lớp. Tạo giáo viên trong một tổ chức, sau đó tạo lớp trong cùng tổ chức và chọn giáo viên; tải lại trang để xác nhận lưu bền vững. Tài khoản hiện chưa liên kết với hồ sơ giáo viên, nên quyền M4 theo chính sách admin-only của M3.
+
+```bash
+npm run test:people
+npm test
+npm run lint
+npm run typecheck
+npm run build
+```

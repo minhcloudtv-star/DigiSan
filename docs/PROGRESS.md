@@ -2,11 +2,11 @@
 
 ## Theo dõi thực hiện
 
-- Mốc hiện tại: M4
-- Đã hoàn thành: M1 — bộ khung; M2 — xác thực thí điểm; M3 — quản lý hồ sơ nhà trường/đơn vị.
-- Đang thực hiện: Chuẩn bị M4 — quản lý giáo viên và lớp; chưa triển khai. Cần chốt trường hồ sơ, quan hệ giáo viên/lớp với tổ chức, quyền truy cập và schema trước khi code.
-- Kết quả test/lint: 02/12/2026, Node.js 24.23.0; toàn bộ M1/M2/M3: `npm test` 36/36 pass; `M2_TEST_PRODUCTION=1 npm test` 36/36 pass. `npm run test:organizations:db-error`: 2/2 pass trên cả dev và production. `npm run lint`, `npm run typecheck`, `npm run build`: pass. Migration chạy thành công trên hai DB và chạy lại không áp dụng trùng. Chromium đọc lại hồ sơ cũ từ một tiến trình app production mới: pass.
-- Vướng mắc: Không có lỗi chặn M3. Dev/build tiếp tục dùng Webpack; quá trình test dev có log framework về stream bị hủy khi điều hướng, bộ production pass.
+- Mốc hiện tại: M5
+- Đã hoàn thành: M1 — bộ khung; M2 — xác thực thí điểm; M3 — tổ chức; M4 — giáo viên và lớp.
+- Đang thực hiện: Chưa bắt đầu M5.
+- Kết quả test/lint: 02/12/2026, Node.js 24.23.0; toàn bộ M1–M4: `npm test` 42/42 pass; `M2_TEST_PRODUCTION=1 npm test` 42/42 pass. `npm run test:organizations:db-error`: 2/2 pass trên cả dev và production. `npm run lint`, `npm run typecheck`, `npm run build`: pass. Migration chạy thành công trên hai DB và chạy lại không áp dụng trùng. Chromium đọc lại hồ sơ cũ từ một tiến trình app production mới: pass.
+- Vướng mắc: Không có lỗi chặn M4. Dev/build tiếp tục dùng Webpack; quá trình test dev có log framework về stream bị hủy khi điều hướng, bộ production pass.
 - Ghi chú/bàn giao: Xem README.md cho DB/migration/tài khoản. .env cục bộ có mật khẩu DB ngẫu nhiên (không commit), chưa tạo tài khoản thật. DB ứng dụng cổng 5433, DB test 5434, volume riêng. Phiên M2 vẫn lưu trong bộ nhớ một tiến trình; chưa có giới hạn thử sai. Chưa dựng FastAPI/AI. Không xóa volume nếu cần giữ dữ liệu.
 
 ## Nguyên tắc thực hiện
@@ -77,10 +77,13 @@
 
 ### M4 — Quản lý giáo viên và lớp
 
-- Phụ thuộc: M3; chốt trường hồ sơ và quan hệ giáo viên/lớp.
-- Mục tiêu: quản lý giáo viên, lớp trong tổ chức.
-- Việc cần làm: hồ sơ giáo viên, lớp, liên kết tổ chức và màn hình tương ứng.
-- Tiêu chí xong: người được phân quyền quản lý, xem lại được giáo viên và lớp liên quan trong tổ chức. Đối chiếu SPEC: Quản lý tổ chức.
+- Trạng thái: **Đã hoàn thành ngày 02/12/2026** theo schema tối thiểu đã được duyệt.
+- Giáo viên: UUID, tổ chức, tên bắt buộc, email tùy chọn. Lớp: UUID, tổ chức, tên bắt buộc, khối/năm học tùy chọn, giáo viên phụ trách tùy chọn.
+- Quan hệ: lớp thuộc một tổ chức; nếu được gán giáo viên thì giáo viên thuộc cùng tổ chức. Quyền quản lý admin-only theo M3; tài khoản chưa liên kết hồ sơ giáo viên.
+- Schema: migration mới `002_people.sql` chỉ thêm bảng và index/FK; giữ nguyên bảng và dữ liệu M3. Migration chạy trên DB ứng dụng và DB test qua runner hiện có.
+- Quyết định: không thêm thư viện; dùng Next.js Server Actions và repository PostgreSQL hiện có. Thêm khóa ngoại ghép `(teacher_id, organization_id)` để DB bảo đảm giáo viên phụ trách thuộc cùng tổ chức với lớp. Chỉ admin được quản lý giáo viên/lớp vì tài khoản chưa có định danh bền vững để gán cho hồ sơ giáo viên.
+- Kiểm thử: test M4 trên desktop/mobile gồm tạo giáo viên/lớp, đọc dữ liệu liên kết trực tiếp từ DB test, quyền truy cập và validation; toàn bộ M1–M4 42/42 pass sau hoàn thiện.
+- Giới hạn: chưa liên kết tài khoản với giáo viên, chưa hỗ trợ nhiều giáo viên phụ trách một lớp, chưa có xóa hồ sơ.
 
 ### M5 — Tải và đọc tài liệu lịch sử
 

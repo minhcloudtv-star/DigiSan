@@ -14,7 +14,8 @@
     "db:migrate": "node scripts/migrate.mjs",
     "db:migrate:test": "node scripts/migrate.mjs --test",
     "test:organizations": "playwright test tests/organizations.spec.ts",
-    "test:organizations:db-error": "TEST_DATABASE_FAILURE=1 playwright test"
+    "test:organizations:db-error": "TEST_DATABASE_FAILURE=1 playwright test",
+    "test:people": "playwright test tests/people.spec.ts"
   },
   "dependencies": {
     "next": "16.4.6",
