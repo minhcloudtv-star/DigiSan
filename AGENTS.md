@@ -27,6 +27,12 @@ Web App hỗ trợ học sinh tìm hiểu di sản và giáo viên tổ chức h
 - DATABASE_URL dùng cho app; TEST_DATABASE_URL dùng cho Playwright và migration test, phải riêng biệt, tên DB kết thúc _test. Không dùng DB thật cho test.
 - Chưa có xóa hoặc liên kết tài khoản/giáo viên/lớp với tổ chức.
 
+## M4 — Giáo viên và lớp
+- Migration 002 thêm teachers/classes, giữ nguyên bảng/dữ liệu organizations; lớp tham chiếu tổ chức và tùy chọn giáo viên cùng tổ chức.
+- Hồ sơ giáo viên: tên bắt buộc, email tùy chọn; lớp: tên bắt buộc, khối/năm học tùy chọn.
+- Admin-only theo chính sách M3 vì cấu hình tài khoản hiện chưa có ID bền vững để liên kết giáo viên; teacher/expert/khách bị chặn.
+- Chưa có xóa, nhiều giáo viên/lớp, hoặc liên kết account-teacher.
+
 ## Lệnh
 Chạy tại thư mục gốc với Node.js 24 (`nvm use` nếu có nvm).
 - Cài dependencies theo lockfile: `npm ci`
@@ -34,6 +40,7 @@ Chạy tại thư mục gốc với Node.js 24 (`nvm use` nếu có nvm).
 - Khởi động DB: `docker compose up -d db db-test` (cần Docker Desktop và cấu hình .env).
 - Migration DB ứng dụng: `npm run db:migrate`
 - Migration DB kiểm thử: `npm run db:migrate:test`
+- Test riêng M4: `npm run test:people`
 - Test riêng M3: `npm run test:organizations`
 - Test DB mất kết nối: `npm run test:organizations:db-error`
 - Chạy dev: `npm run dev` — mở http://localhost:3000
