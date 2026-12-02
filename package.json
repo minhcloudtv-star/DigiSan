@@ -10,24 +10,30 @@
     "test": "playwright test",
     "typecheck": "tsc --noEmit",
     "auth:hash": "node scripts/hash-password.mjs",
-    "test:auth": "playwright test tests/auth.spec.ts"
+    "test:auth": "playwright test tests/auth.spec.ts",
+    "db:migrate": "node scripts/migrate.mjs",
+    "db:migrate:test": "node scripts/migrate.mjs --test",
+    "test:organizations": "playwright test tests/organizations.spec.ts",
+    "test:organizations:db-error": "TEST_DATABASE_FAILURE=1 playwright test"
   },
   "dependencies": {
     "next": "16.4.6",
+    "pg": "^8.23.1",
     "react": "19.3.0",
     "react-dom": "19.3.0"
   },
   "devDependencies": {
+    "@playwright/test": "^1",
+    "@tailwindcss/postcss": "4.3.3",
     "@types/node": "^20",
+    "@types/pg": "^8.23.1",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
-    "tailwindcss": "4.3.3",
-    "typescript": "^5",
-    "@tailwindcss/postcss": "4.3.3",
     "postcss": "^8",
-    "@playwright/test": "^1"
+    "tailwindcss": "4.3.3",
+    "typescript": "^5"
   },
   "engines": {
     "node": "24.x"

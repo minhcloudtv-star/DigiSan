@@ -1,0 +1,28 @@
+services:
+  db:
+    image: postgres:17@sha256:97fb53376be3e4fb1a8a61421daa69dcc3bf2fa39bda3259f5245f9a455af1a9
+    environment:
+      POSTGRES_USER: heritage
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: heritage
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - heritage_db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U heritage -d heritage"]
+      interval: 2s
+      retries: 30
+  db-test:
+    image: postgres:17@sha256:97fb53376be3e4fb1a8a61421daa69dcc3bf2fa39bda3259f5245f9a455af1a9
+    environment:
+      POSTGRES_USER: heritage_test
+      POSTGRES_PASSWORD: ${POSTGRES_TEST_PASSWORD:?Set POSTGRES_TEST_PASSWORD in .env}
+      POSTGRES_DB: heritage_test
+    ports:
+      - "127.0.0.1:5434:5432"
+    volumes:
+      - heritage_test_db:/var/lib/postgresql/data
+volumes:
+  heritage_db:
+  heritage_test_db:

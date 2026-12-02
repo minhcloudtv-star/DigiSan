@@ -81,3 +81,48 @@ Phiên ngẫu nhiên được lưu bằng hash token trong bộ nhớ một ti�
 Đăng xuất thu hồi phiên phía server; khởi động lại mất các phiên hiện tại.
 Chưa phù hợp triển khai nhiều tiến trình/serverless hoặc mở đăng nhập công khai:
 cần kho phiên dùng chung và giới hạn thử sai trước bước đó.
+
+## M3 — Quản lý nhà trường/đơn vị
+
+Dùng Docker Desktop đang chạy và Node.js 24. Trong `.env`, cấu hình
+`POSTGRES_PASSWORD`, `POSTGRES_TEST_PASSWORD` bằng hai mật khẩu ngẫu nhiên khác nhau,
+và `DATABASE_URL`, `TEST_DATABASE_URL` tương ứng theo `.env.example`.
+Nếu mật khẩu có ký tự đặc biệt, URL-encode mật khẩu trong URL kết nối.
+
+```bash
+docker compose up -d db db-test
+npm run db:migrate
+npm run db:migrate:test
+npm run dev
+```
+
+DB ứng dụng ở localhost:5433, DB test ở localhost:5434. Hai DB có volume riêng,
+chỉ mở cổng trên loopback. Migration ghi nhận phiên bản đã áp dụng và có thể chạy lại.
+Không dùng `docker compose down -v` nếu cần giữ dữ liệu. Đổi biến mật khẩu không tự
+đổi mật khẩu trong DB đã khởi tạo; cần quản lý mật khẩu DB riêng trong trường hợp đó.
+
+Đăng nhập bằng admin đã cấu hình trong AUTH_ACCOUNTS, mở **Quản lý tổ chức**:
+- Tạo hồ sơ với mã, tên, loại đơn vị; địa chỉ tùy chọn.
+- Mã dài tối đa 40 ký tự Latin/số/gạch ngang/gạch dưới, được chuẩn hóa thành chữ hoa và duy nhất.
+- Tên tối đa 200 ký tự, địa chỉ tối đa 500 ký tự; khoảng trắng đầu/cuối được bỏ.
+- Mở chi tiết để sửa, tải lại hoặc khởi động lại app để xác nhận hồ sơ đã lưu.
+- Teacher/expert/khách không được xem hoặc ghi hồ sơ tổ chức.
+
+Chưa có xóa hồ sơ hoặc quản lý giáo viên/lớp. Dữ liệu ghi trực tiếp từ Next.js vào
+PostgreSQL qua pg; chưa dựng FastAPI. Quyền được kiểm tra trước mọi thao tác ghi.
+
+```bash
+npm run test:organizations
+npm test
+npm run test:organizations:db-error
+npm run lint
+npm run typecheck
+npm run build
+M2_TEST_PRODUCTION=1 npm test
+M2_TEST_PRODUCTION=1 npm run test:organizations:db-error
+```
+
+Playwright chỉ dùng TEST_DATABASE_URL, từ chối URL trùng DB ứng dụng và yêu cầu tên
+DB kết thúc `_test`. Test tạo mã ngẫu nhiên riêng, không xóa dữ liệu thật; dữ liệu test
+được giữ trong DB test. Test mất kết nối chạy server riêng với URL không khả dụng,
+không dừng hoặc sửa DB đang dùng. Lỗi tải/lưu hiển thị thông báo chung, không lộ kết nối.
