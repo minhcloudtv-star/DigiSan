@@ -161,3 +161,26 @@ npm run lint
 ```
 
 Playwright tải tệp mẫu và kiểm tra DB riêng qua TEST_DATABASE_URL.
+
+## M6 — Soạn bản nháp kịch bản
+
+Chạy `npm run db:migrate` và `npm run db:migrate:test` để áp dụng migration `004_scripts.sql`.
+Migration thêm phạm vi tổ chức/nguồn cho documents và các bảng draft/usage; tài liệu M5 cũ giữ nguyên
+với `organization_id` rỗng cho tới khi admin mở tài liệu và gán tổ chức cùng URL nguồn.
+
+Teacher/expert cần có `organizationId` trong mỗi account tương ứng của `AUTH_ACCOUNTS`; admin có thể
+chọn tổ chức khi tạo draft. Tại **Kịch bản → Tạo bản nháp bằng AI**, nhập tối đa 5 bài bằng cách dán
+tiêu đề, URL HTTPS và nội dung, hoặc chọn nguồn đã lưu trong cùng tổ chức. App không tự tải URL và
+không xác minh độc lập tính chính thống của trang; người nhập chịu trách nhiệm chọn nguồn phù hợp.
+
+Đặt `DEEPSEEK_API_KEY` trong `.env` để gọi DeepSeek `deepseek-flash`. Không đưa key vào code hoặc
+client. Mỗi yêu cầu bị giới hạn 30.000 input token ước tính và 4.000 output token, không tự retry;
+ngân sách app tối đa $5/tháng được theo dõi trong PostgreSQL. Playwright luôn dùng mock provider,
+không gọi DeepSeek thật. Nếu chưa cấu hình key, form báo lỗi trước khi dành ngân sách.
+
+```bash
+npm test
+npm run lint
+npm run typecheck
+npm run build
+```
