@@ -6,13 +6,32 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
       POSTGRES_DB: heritage
     ports:
-      - "127.0.0.1:5433:5432"
+      - "127.0.0.1:${POSTGRES_PORT:-5433}:5432"
     volumes:
       - heritage_db:/var/lib/postgresql/data
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U heritage -d heritage"]
       interval: 2s
       retries: 30
+  web:
+    profiles: ["local"]
+    build:
+      context: .
+      dockerfile: Dockerfile.local
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/join').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      start_period: 60s
+      interval: 15s
+      timeout: 10s
+      retries: 8
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql://heritage:${POSTGRES_PASSWORD}@db:5432/heritage
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${WEB_PORT:-3000}:3000"
   db-test:
     image: postgres:17@sha256:97fb53376be3e4fb1a8a61421daa69dcc3bf2fa39bda3259f5245f9a455af1a9
     environment:

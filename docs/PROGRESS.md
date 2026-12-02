@@ -2,11 +2,20 @@
 
 ## Theo dõi thực hiện
 
-- Mốc hiện tại: M10 — Nhóm tham gia bằng mã/QR.
-- Đã hoàn thành: M1 — bộ khung; M2 — xác thực thí điểm; M3 — tổ chức; M4 — giáo viên và lớp; M5 — tài liệu lịch sử; M6 — bản nháp AI; M7 — duyệt chuyên gia; M8 — điều chỉnh hoạt động và duyệt giáo viên; M9 — tạo chuyến đi và nhóm.
-- Kết quả gần nhất: migrations `007_trips.sql` và `008_trip_group_guard.sql` đã áp dụng vào TEST database; chưa áp dụng migrations 005–008 vào DB ứng dụng. `npm test -- --workers=1`: 90/90 pass; `npm run lint`, `npm run typecheck`, `npm run build` và `git diff --check` pass. Test AI dùng mock, không gọi DeepSeek thật.
-- Giới hạn/bàn giao: M9 cấp mã chữ, chưa tạo QR, chưa có nhập mã/quét QR hoặc màn hình học sinh (M10). Trước khi tạo chuyến đi, cấu hình `TRIP_JOIN_CODE_SECRET` trong `.env` bằng giá trị ngẫu nhiên ít nhất 32 byte. Mã chỉ hiện lúc cấp; nếu mất phải cấp lại. Mã 8 ký tự cần được bảo vệ bằng giới hạn thử mã khi làm M10. Mỗi nhóm hiện chỉ lưu tên; chưa có thành viên hoặc thông tin cá nhân học sinh. Test toàn bộ cần chạy tuần tự do một test cũ M6 đọc draft mới nhất trong DB dùng chung. Để dùng M8, tài khoản teacher cần `teacherId` khớp hồ sơ `teachers` trong cùng tổ chức. Nếu nội dung lịch sử đổi sau khi kịch bản đã duyệt đủ hai bước, readiness bị vô hiệu; hiện chưa có luồng admin tái mở duyệt chuyên gia từ `fully_approved`. Phiên M2 vẫn lưu trong bộ nhớ một tiến trình, chưa có giới hạn thử sai.
-- Ghi chú/bàn giao: Xem README.md cho lệnh migration và cấu hình tài khoản. DB ứng dụng cổng 5433, DB test 5434, volume riêng; không xóa volume nếu cần giữ dữ liệu.
+- Mốc hiện tại là nghiệm thu M18. M1–M9 đã có biên bản bàn giao bên dưới. Các chức năng M10–M17 đã được triển khai trên local.
+- Thư viện tại `/journeys` có 12 tuyến, 57 chặng và 20 ảnh. Các tuyến trong thư viện là đề xuất. Để tổ chức chuyến học, cần tạo bản nháp trong tổ chức, duyệt chuyên gia và duyệt hoạt động giáo viên.
+- Migrations 009–011 bổ sung phiên nhóm, cấu hình GPS, bài làm, tương tác, điểm và số học sinh trong nhóm. DB ứng dụng và DB kiểm thử local đã áp dụng migrations 001–011.
+- Điều kiện nghiệm thu thực địa còn mở là khảo sát tọa độ/bán kính, thử camera và GPS trên điện thoại thật. AI được kiểm thử tự động bằng nguồn và phản hồi có kiểm soát; chưa xác minh DeepSeek thật.
+
+### Checklist nghiệm thu ngày 03/12/2026
+
+- [x] Build production trên Node.js 24.11.1, chạy ứng dụng tại cổng 3000. `npm run lint` và `npm run typecheck` đều đạt.
+- [x] Chạy `M2_TEST_PRODUCTION=1 npm test -- --workers=1` trên DB kiểm thử riêng. Cả 96 ca trên Chromium desktop và mobile đều đạt.
+- [x] Chạy `M2_TEST_PRODUCTION=1 npm run test:organizations:db-error -- --workers=1`. Cả hai ca mất kết nối DB đều đạt.
+- [x] Mở cả 12 tuyến ở chiều rộng 390 px. Đếm đủ 57 điểm trên sơ đồ, ảnh nền của cả 12 trang tải được và các trang không tràn ngang.
+- [ ] Chuyên gia và giáo viên duyệt nội dung tuyến dùng cho buổi thí điểm. Bản nháp J01 đã có trong tổ chức DIGISAN_LOCAL.
+- [ ] Đo tọa độ, chọn bán kính tại di tích và kiểm tra mở nhiệm vụ, quét QR trên điện thoại thật. Xác minh địa điểm còn mở ở J12 trước khi đưa điểm đó vào chuyến.
+- [ ] Kiểm tra câu trả lời và trích dẫn với dịch vụ DeepSeek thật trước khi dùng dịch vụ cho buổi thí điểm.
 
 ## Nguyên tắc thực hiện
 
@@ -148,12 +157,16 @@
 
 ### M10 — Nhóm tham gia bằng mã/QR
 
+Học sinh nhập mã hoặc quét QR tại `/join`. Nhóm dùng một thiết bị, máy chủ kiểm tra sức chứa và thu hồi phiên cũ khi đổi thiết bị thành công.
+
 - Phụ thuộc: M9; chốt thời hạn mã và cách khôi phục phiên/đổi thiết bị.
 - Mục tiêu: học sinh vào đúng nhóm trên thiết bị dùng chung.
 - Việc cần làm: màn hình nhập mã/quét QR, xác định nhóm và chuyến đi.
 - Tiêu chí xong: dùng mã hoặc QR kiểm thử tham gia đúng nhóm/chuyến đi trên một thiết bị, không cần tài khoản học sinh. Đối chiếu SPEC: Đăng nhập và tham gia.
 
 ### M11 — Bản đồ điểm nhiệm vụ
+
+Sơ đồ thứ tự chặng theo Figma dùng ảnh nền tương ứng. Có 12 hành trình, nguồn ảnh, tuyến tùy biến J10 và trạng thái chờ xác minh của J12.
 
 - Phụ thuộc: M10; chốt nhà cung cấp bản đồ, địa điểm, tuyến và tọa độ điểm.
 - Mục tiêu: nhóm nhìn được các điểm nhiệm vụ.
@@ -162,12 +175,16 @@
 
 ### M12 — GPS mở nhiệm vụ
 
+Giáo viên nhập tọa độ và bán kính theo chặng. Máy chủ kiểm tra khoảng cách, sai số và độ mới của bản đo. Đã có luồng GPS mô phỏng; cần thử điện thoại thật tại điểm.
+
 - Phụ thuộc: M11; chốt bán kính, sai số, cách xử lý lỗi và quyền vị trí.
 - Mục tiêu: kiểm tra vị trí trước khi mở nhiệm vụ.
 - Việc cần làm: lấy vị trí, kiểm tra điều kiện mở; hỗ trợ kiểm thử bằng vị trí mô phỏng.
 - Tiêu chí xong: với tọa độ kiểm thử trong/ngoài điều kiện đã chốt, nhiệm vụ chỉ mở ở trường hợp đủ điều kiện; kiểm tra thêm trên thiết bị thực. Đối chiếu SPEC: Bản đồ/GPS.
 
 ### M13 — Trả lời nhiệm vụ và lưu tiến độ
+
+Chuyến đang diễn ra cho phép nhóm đã check-in nộp văn bản theo thứ tự chặng. Bài làm và mốc thời gian được lưu trong PostgreSQL.
 
 - Phụ thuộc: M12; chốt loại câu trả lời, thứ tự chặng, điểm và thời gian.
 - Mục tiêu: nhóm hoàn thành nhiệm vụ theo cốt truyện.
@@ -176,12 +193,16 @@
 
 ### M14 — AI dẫn chuyện và hỏi đáp có căn cứ
 
+AI Tutor truy xuất đoạn văn từ nguồn đã ghim của nhiệm vụ. Có khóa DeepSeek thì mô hình chọn đoạn trả lời; khi thiếu khóa, hệ thống trả trích đoạn liên quan. Lưu câu hỏi, phản hồi và nguồn theo nhóm.
+
 - Phụ thuộc: M8, M13; chốt xử lý câu hỏi ngoài phạm vi, nguồn tài liệu và bộ câu hỏi kiểm thử.
 - Mục tiêu: nhóm tương tác AI trong phạm vi đã duyệt.
 - Việc cần làm: giao diện chat, dẫn chuyện theo kịch bản, truy xuất tài liệu đã duyệt và lưu lịch sử hỏi đáp.
 - Tiêu chí xong: bộ câu hỏi kiểm thử cho câu trả lời nằm trong phạm vi tài liệu đã duyệt; lịch sử hỏi/đáp đọc lại được theo nhóm. Đối chiếu SPEC: AI hỏi đáp, Lưu dữ liệu, Màn hình học sinh.
 
 ### M15 — Gợi ý và độ khó thích ứng
+
+Nhóm xin lần lượt các gợi ý đã duyệt. Chặng kế tiếp hiển thị hỗ trợ sớm khi nhóm đã cần gợi ý hoặc được giáo viên chấm dưới 6/10 ở chặng trước. J04 dùng nhật ký tri ân.
 
 - Phụ thuộc: M14; chốt quy tắc thích ứng, giới hạn và bộ tình huống kiểm thử.
 - Mục tiêu: AI điều chỉnh cách dẫn dắt cho từng nhóm.
@@ -190,6 +211,8 @@
 
 ### M16 — Giáo viên theo dõi các nhóm
 
+Giáo viên có quyền mở màn hình theo dõi, cập nhật tiến độ, đọc bài nộp và các lượt hỏi đáp/gợi ý của từng nhóm.
+
 - Phụ thuộc: M15; chốt quyền xem dữ liệu và cách cập nhật tiến độ.
 - Mục tiêu: giáo viên quan sát được quá trình tham gia.
 - Việc cần làm: màn hình theo dõi nhóm, xem câu trả lời, lịch sử hỏi đáp và số lần xin gợi ý.
@@ -197,12 +220,16 @@
 
 ### M17 — Kết quả nhóm và báo cáo chuyến đi
 
+Giáo viên chấm bài trên thang 0–10. Báo cáo tổng hợp số chặng, thời gian, gợi ý và điểm; J04 không chấm điểm. Nhóm có thể mở lại kết quả và in bản ghi nhận sau khi hoàn thành chuyến.
+
 - Phụ thuộc: M16; chốt quyền, thời hạn lưu và thông tin báo cáo.
 - Mục tiêu: xem lại kết quả học tập sau chuyến đi.
 - Việc cần làm: màn hình kết quả nhóm và báo cáo cho giáo viên từ dữ liệu đã lưu.
 - Tiêu chí xong: nhóm xem được kết quả của mình; giáo viên xem được báo cáo có tiến độ, điểm, thời gian theo quy tắc đã chốt. Đối chiếu SPEC: Theo dõi và báo cáo, Lưu dữ liệu, Màn hình học sinh.
 
 ### M18 — Kiểm tra luồng đầy đủ
+
+Bộ kiểm thử xuyên suốt gồm tải tài liệu, soạn nháp bằng mock, hai vai trò duyệt, tạo chuyến, mã/QR, đổi thiết bị, GPS mô phỏng, nộp bài, hỏi đáp, chấm điểm, báo cáo và hết hạn dữ liệu.
 
 - Phụ thuộc: M17.
 - Mục tiêu: xác nhận các phần bắt buộc hoạt động cùng nhau.

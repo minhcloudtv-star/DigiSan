@@ -1,3 +1,4 @@
+import { displayLabel } from "@/lib/legacy-label";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireAccount } from "@/lib/auth/session";
@@ -77,7 +78,7 @@ export default async function ScriptReviewDetail({ params, searchParams }: { par
       {bundle.events.length === 0 ? <p className="mt-2">Chưa có kết quả duyệt.</p> : <ol className="mt-3 space-y-3">{bundle.events.map((event) => <li key={event.id} className="rounded border p-3">
         <p className="font-semibold">{outcomeLabels[event.outcome]} · {event.reviewerName} ({event.reviewerEmail})</p>
         <p className="text-sm">Phiên bản lịch sử {event.historyRevision} · {event.createdAt.toLocaleString("vi-VN")}</p>
-        {event.comment && <p className="mt-2 whitespace-pre-wrap">{event.comment}</p>}
+        {event.comment && <p className="mt-2 whitespace-pre-wrap">{displayLabel(event.comment)}</p>}
       </li>)}</ol>}
     </section>
     <p className="mt-8 text-sm text-slate-600">Duyệt chuyên gia là bước một; kịch bản chưa thể dùng cho chuyến đi trước khi có duyệt hoạt động của giáo viên.</p>

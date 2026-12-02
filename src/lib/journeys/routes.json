@@ -1,0 +1,497 @@
+[
+  {
+    "id": "J01",
+    "title": "81 ngày đêm – Dấu ấn lịch sử",
+    "meta": "60–90 phút · 6 điểm · Lịch sử",
+    "desc": "Khám phá sự kiện lịch sử năm 1972 thông qua những dấu tích, tư liệu và hiện vật còn được lưu giữ.",
+    "stops": [
+      {
+        "name": "Cổng Thành cổ",
+        "question": "Quan sát cổng thành. Nhóm muốn tìm hiểu điều gì về mùa hè 1972?",
+        "poi": 1,
+        "photo": 16,
+        "context": false
+      },
+      {
+        "name": "Bảo tàng Thành cổ",
+        "question": "Chọn một hiện vật. Nhãn trưng bày cung cấp bằng chứng gì về người từng sử dụng nó?",
+        "poi": 5,
+        "photo": 7,
+        "context": false
+      },
+      {
+        "name": "Khu ghi dấu 81 ngày đêm",
+        "question": "Dùng tư liệu để giải thích vì sao giai đoạn 28/6–16/9/1972 được nhắc đến ở đây.",
+        "poi": 6,
+        "photo": 32,
+        "context": false
+      },
+      {
+        "name": "Tường thành và hào thành",
+        "question": "So sánh một chi tiết tường thành hôm nay với ảnh tư liệu. Điều gì có thể kiểm chứng?",
+        "poi": 2,
+        "photo": 11,
+        "context": false
+      },
+      {
+        "name": "Bia tưởng niệm sinh viên – chiến sĩ",
+        "question": "Dừng đọc văn bia trong yên lặng. Nhóm có thể ghi cảm nhận sau khi rời điểm.",
+        "poi": 7,
+        "photo": 35,
+        "context": true
+      },
+      {
+        "name": "Đài tưởng niệm trung tâm",
+        "question": "Dành một phút tưởng niệm. Khi đã rời khu vực, cùng chia sẻ điều còn đọng lại.",
+        "poi": 8,
+        "photo": 44,
+        "context": false
+      }
+    ]
+  },
+  {
+    "id": "J02",
+    "title": "Thành cổ qua dòng thời gian",
+    "meta": "45–60 phút · 5 điểm · Lịch sử hình thành",
+    "desc": "Khám phá sự thay đổi của Thành cổ từ thời Nguyễn đến hiện tại.",
+    "stops": [
+      {
+        "name": "Cổng Thành cổ",
+        "question": "Dấu tích nào gợi cho nhóm câu hỏi về thời điểm hình thành Thành cổ?",
+        "poi": 1,
+        "photo": 17,
+        "context": false
+      },
+      {
+        "name": "Khu phục dựng",
+        "question": "Dựa trên biển giới thiệu, chỉ ra một phần được phục dựng.",
+        "poi": 3,
+        "photo": 50,
+        "context": true
+      },
+      {
+        "name": "Di tích Nhà lao Quảng Trị",
+        "question": "Tìm một mốc thời gian trên bảng tư liệu. Mốc ấy cho biết điều gì?",
+        "poi": 4,
+        "photo": 51,
+        "context": true
+      },
+      {
+        "name": "Bảo tàng Thành cổ",
+        "question": "Đặt hai tư liệu có ghi niên đại theo thứ tự và giải thích lựa chọn.",
+        "poi": 5,
+        "photo": 9,
+        "context": false
+      },
+      {
+        "name": "Đài tưởng niệm trung tâm",
+        "question": "Giá trị của Thành cổ hiện nay được thể hiện qua chi tiết nào?",
+        "poi": 8,
+        "photo": 45,
+        "context": false
+      }
+    ]
+  },
+  {
+    "id": "J03",
+    "title": "Những lá thư còn mãi",
+    "meta": "40–60 phút · 4 điểm · Câu chuyện con người",
+    "desc": "Tiếp cận lịch sử thông qua thư tín, kỷ vật và những câu chuyện có thật.",
+    "stops": [
+      {
+        "name": "Bảo tàng Thành cổ",
+        "question": "Từ chú thích của hiện vật, xác định đâu là thông tin về người gửi hoặc người nhận.",
+        "poi": 5,
+        "photo": 8,
+        "context": false
+      },
+      {
+        "name": "Bia tưởng niệm sinh viên – chiến sĩ",
+        "question": "Khi rời bia tưởng niệm, chia sẻ điều nhóm muốn tìm hiểu thêm về thế hệ sinh viên.",
+        "poi": 7,
+        "photo": 36,
+        "context": true
+      },
+      {
+        "name": "Khu ghi dấu 81 ngày đêm",
+        "question": "Điều gì trong bối cảnh giúp nhóm hiểu lá thư sâu hơn? Dẫn một chi tiết có nguồn.",
+        "poi": 6,
+        "photo": 33,
+        "context": false
+      },
+      {
+        "name": "Đài tưởng niệm trung tâm",
+        "question": "Sau phút tri ân, viết một dòng cảm nhận bằng lời của nhóm.",
+        "poi": 8,
+        "photo": 44,
+        "context": false
+      }
+    ]
+  },
+  {
+    "id": "J04",
+    "title": "Hành trình tri ân",
+    "meta": "30–45 phút · 4 điểm · Tưởng niệm",
+    "desc": "Dành cho đoàn hành hương, gia đình và người muốn tìm hiểu ý nghĩa của không gian tưởng niệm.",
+    "stops": [
+      {
+        "name": "Cổng Thành cổ",
+        "question": "Cùng thống nhất cách giữ yên lặng và di chuyển trong khu tưởng niệm.",
+        "poi": 1,
+        "photo": 18,
+        "context": false
+      },
+      {
+        "name": "Bia tưởng niệm sinh viên – chiến sĩ",
+        "question": "Đọc văn bia, dành thời gian cho mỗi thành viên suy ngẫm.",
+        "poi": 7,
+        "photo": 35,
+        "context": true
+      },
+      {
+        "name": "Đài tưởng niệm trung tâm",
+        "question": "Dừng tại vị trí được hướng dẫn để tưởng niệm.",
+        "poi": 8,
+        "photo": 45,
+        "context": false
+      },
+      {
+        "name": "Quảng trường Thành cổ",
+        "question": "Khi đã rời khu tưởng niệm, nhóm có muốn lưu một lời tri ân?",
+        "poi": 9,
+        "photo": 50,
+        "context": true
+      }
+    ]
+  },
+  {
+    "id": "J05",
+    "title": "Từ chiến tranh đến hòa bình",
+    "meta": "60–90 phút · 5 điểm · Giá trị hòa bình",
+    "desc": "Làm nổi bật sự chuyển biến từ những đau thương của chiến tranh đến công cuộc bảo tồn, tái thiết và phát triển.",
+    "stops": [
+      {
+        "name": "Bảo tàng Thành cổ",
+        "question": "Chọn một hiện vật giúp nhóm đặt câu hỏi về cuộc sống trong chiến tranh.",
+        "poi": 5,
+        "photo": 9,
+        "context": false
+      },
+      {
+        "name": "Tường thành và hào thành",
+        "question": "Dấu tích nào còn có thể quan sát? Phân biệt điều nhìn thấy với suy đoán.",
+        "poi": 2,
+        "photo": 11,
+        "context": false
+      },
+      {
+        "name": "Đài tưởng niệm trung tâm",
+        "question": "Dừng lại tưởng niệm. Nhóm có thể trao đổi sau khi rời điểm.",
+        "poi": 8,
+        "photo": 44,
+        "context": false
+      },
+      {
+        "name": "Quảng trường Thành cổ",
+        "question": "Ghi một ví dụ về cách cộng đồng sử dụng không gian hôm nay.",
+        "poi": 9,
+        "photo": 51,
+        "context": true
+      },
+      {
+        "name": "Bến thả hoa bờ Nam",
+        "question": "Từ những gì đã thấy, đề xuất một việc nhỏ để gìn giữ ký ức về hòa bình.",
+        "poi": 11,
+        "photo": 70,
+        "context": true
+      }
+    ]
+  },
+  {
+    "id": "J06",
+    "title": "Nhà sử học trẻ tuổi",
+    "meta": "60–90 phút · 5 điểm · Nghiên cứu",
+    "desc": "Người dùng trở thành một người nghiên cứu lịch sử, thu thập thông tin và xây dựng kết luận từ các nguồn tư liệu.",
+    "stops": [
+      {
+        "name": "Cổng Thành cổ",
+        "question": "Đặt một câu hỏi nghiên cứu có thể kiểm chứng qua dấu tích tại chỗ.",
+        "poi": 1,
+        "photo": 17,
+        "context": false
+      },
+      {
+        "name": "Khu phục dựng",
+        "question": "Ghi riêng điều quan sát được và giả thuyết cần kiểm tra.",
+        "poi": 3,
+        "photo": 51,
+        "context": true
+      },
+      {
+        "name": "Di tích Nhà lao Quảng Trị",
+        "question": "Chọn một nhận định từ bảng giới thiệu. Ai là đơn vị cung cấp thông tin?",
+        "poi": 4,
+        "photo": 50,
+        "context": true
+      },
+      {
+        "name": "Bảo tàng Thành cổ",
+        "question": "Hai tư liệu giống hoặc khác nhau ở chi tiết nào?",
+        "poi": 5,
+        "photo": 7,
+        "context": false
+      },
+      {
+        "name": "Khu ghi dấu 81 ngày đêm",
+        "question": "Viết kết luận ngắn gồm nhận định, dẫn chứng và điều còn bỏ ngỏ.",
+        "poi": 6,
+        "photo": 32,
+        "context": false
+      }
+    ]
+  },
+  {
+    "id": "J07",
+    "title": "Giải mã kiến trúc Thành cổ",
+    "meta": "45–60 phút · 5 điểm · Kiến trúc",
+    "desc": "Khám phá đặc điểm kiến trúc, chức năng công trình và ý nghĩa thiết kế không gian tưởng niệm.",
+    "stops": [
+      {
+        "name": "Cổng Thành cổ",
+        "question": "Nhận diện hình dạng cửa và một chi tiết kiến trúc có thể quan sát.",
+        "poi": 1,
+        "photo": 25,
+        "context": false
+      },
+      {
+        "name": "Hào thành",
+        "question": "Quan sát vị trí hào so với tường. Nhóm cần tư liệu nào để giải thích chức năng?",
+        "poi": 2,
+        "photo": 10,
+        "context": false
+      },
+      {
+        "name": "Tường thành",
+        "question": "Mô tả vật liệu nhìn thấy và đối chiếu với chú thích tại điểm.",
+        "poi": 2,
+        "photo": 11,
+        "context": false
+      },
+      {
+        "name": "Khu phục dựng",
+        "question": "Từ nhãn giới thiệu, phân biệt phần phục dựng với dấu tích còn lại.",
+        "poi": 3,
+        "photo": 50,
+        "context": true
+      },
+      {
+        "name": "Đài tưởng niệm trung tâm",
+        "question": "Sau khi rời đài, chọn một chi tiết biểu tượng và giải thích bằng tài liệu.",
+        "poi": 8,
+        "photo": 45,
+        "context": false
+      }
+    ]
+  },
+  {
+    "id": "J08",
+    "title": "Một chuyến học lịch sử",
+    "meta": "90–120 phút · 6 điểm · Giáo dục",
+    "desc": "Hành trình dành riêng cho trường học, kết nối trực tiếp với Teacher Dashboard.",
+    "stops": [
+      {
+        "name": "Cổng Thành cổ",
+        "question": "Trước khi tham quan, ghi một điều đã biết và một câu hỏi của nhóm.",
+        "poi": 1,
+        "photo": 16,
+        "context": false
+      },
+      {
+        "name": "Khu phục dựng",
+        "question": "Dựa trên bảng giới thiệu, bổ sung một mốc cho dòng thời gian.",
+        "poi": 3,
+        "photo": 51,
+        "context": true
+      },
+      {
+        "name": "Bảo tàng Thành cổ",
+        "question": "Chọn một hiện vật, ghi nguồn và đặt câu hỏi cho AI Tutor.",
+        "poi": 5,
+        "photo": 8,
+        "context": false
+      },
+      {
+        "name": "Khu ghi dấu 81 ngày đêm",
+        "question": "Tư liệu nào giúp giải thích ý nghĩa của 81 ngày đêm?",
+        "poi": 6,
+        "photo": 33,
+        "context": false
+      },
+      {
+        "name": "Bia tưởng niệm sinh viên – chiến sĩ",
+        "question": "Sau khi rời bia tưởng niệm, trao đổi về trách nhiệm của người học hôm nay.",
+        "poi": 7,
+        "photo": 36,
+        "context": true
+      },
+      {
+        "name": "Đài tưởng niệm trung tâm",
+        "question": "Đối chiếu câu trả lời đầu vào với điều nhóm vừa học được.",
+        "poi": 8,
+        "photo": 44,
+        "context": false
+      }
+    ]
+  },
+  {
+    "id": "J09",
+    "title": "Thành cổ trong 30 phút",
+    "meta": "30 phút · 3 điểm · Tham quan nhanh",
+    "desc": "Dành cho người lần đầu tham quan nhưng có ít thời gian.",
+    "stops": [
+      {
+        "name": "Cổng Thành cổ",
+        "question": "Trong 5 phút, chọn một chi tiết ở cổng để mở đầu hành trình.",
+        "poi": 1,
+        "photo": 18,
+        "context": false
+      },
+      {
+        "name": "Bảo tàng Thành cổ",
+        "question": "Trong 10 phút, chọn một hiện vật và đọc chú thích.",
+        "poi": 5,
+        "photo": 9,
+        "context": false
+      },
+      {
+        "name": "Đài tưởng niệm trung tâm",
+        "question": "Dành khoảng lặng tưởng niệm. Tóm tắt chuyến đi khi đã rời khu vực.",
+        "poi": 8,
+        "photo": 45,
+        "context": false
+      }
+    ]
+  },
+  {
+    "id": "J10",
+    "title": "Khám phá không giới hạn",
+    "meta": "Linh hoạt · AI tự tạo lộ trình",
+    "desc": "Người dùng không cần chọn kịch bản có sẵn mà cung cấp nhu cầu để AI xây dựng hành trình riêng.",
+    "stops": [
+      {
+        "name": "Cổng Thành cổ",
+        "question": "Xác nhận nhu cầu tìm hiểu và thời gian của nhóm.",
+        "poi": 1,
+        "photo": 25,
+        "context": false
+      },
+      {
+        "name": "Bảo tàng Thành cổ",
+        "question": "Chọn tư liệu phù hợp với chủ đề con người và hiện vật.",
+        "poi": 5,
+        "photo": 7,
+        "context": false
+      },
+      {
+        "name": "Bia tưởng niệm sinh viên – chiến sĩ",
+        "question": "Sau khi rời điểm, ghi lại câu hỏi nhóm muốn tiếp tục tìm hiểu.",
+        "poi": 7,
+        "photo": 35,
+        "context": true
+      }
+    ]
+  },
+  {
+    "id": "J11",
+    "title": "Thành cổ trong ngày 27/7",
+    "meta": "45–60 phút · 5 chặng nội dung · Sự kiện thực tế",
+    "desc": "Hành trình theo chủ đề Ngày Thương binh – Liệt sĩ.",
+    "stops": [
+      {
+        "name": "Cổng Thành cổ",
+        "question": "Tìm hiểu ý nghĩa của ngày 27/7 từ tài liệu của giáo viên.",
+        "poi": 1,
+        "photo": 17,
+        "context": false
+      },
+      {
+        "name": "Bia tưởng niệm sinh viên – chiến sĩ",
+        "question": "Dừng đọc văn bia trong yên lặng.",
+        "poi": 7,
+        "photo": 36,
+        "context": true
+      },
+      {
+        "name": "Đài tưởng niệm trung tâm",
+        "question": "Dành một khoảng lặng tri ân, theo hướng dẫn tại chỗ.",
+        "poi": 8,
+        "photo": 44,
+        "context": false
+      },
+      {
+        "name": "Quảng trường và tháp chuông",
+        "question": "Kiểm tra thông báo của ban tổ chức trước khi tới khu vực tháp chuông.",
+        "poi": 9,
+        "photo": 42,
+        "context": false
+      },
+      {
+        "name": "Bến thả hoa bờ Nam",
+        "question": "Chỉ tham gia hoạt động ven sông khi có xác nhận của ban tổ chức.",
+        "poi": 11,
+        "photo": 70,
+        "context": true
+      }
+    ]
+  },
+  {
+    "id": "J12",
+    "title": "Hành trình ký ức bên dòng Thạch Hãn",
+    "meta": "90–120 phút · 6 điểm · Khám phá mở rộng",
+    "desc": "Kết nối Thành cổ với những không gian tưởng niệm bên dòng sông Thạch Hãn.",
+    "stops": [
+      {
+        "name": "Bảo tàng Thành cổ",
+        "question": "Chọn một tư liệu gợi ra mối liên hệ giữa Thành cổ và sông Thạch Hãn.",
+        "poi": 5,
+        "photo": 8,
+        "context": false
+      },
+      {
+        "name": "Đài tưởng niệm trung tâm",
+        "question": "Dành thời gian tưởng niệm tại đài.",
+        "poi": 8,
+        "photo": 45,
+        "context": false
+      },
+      {
+        "name": "Quảng trường Thành cổ",
+        "question": "Tìm điểm tập hợp của đoàn trước khi đi tiếp.",
+        "poi": 9,
+        "photo": 50,
+        "context": true
+      },
+      {
+        "name": "Tháp chuông",
+        "question": "Quan sát không gian tháp chuông từ vị trí cho phép.",
+        "poi": 10,
+        "photo": 41,
+        "context": false
+      },
+      {
+        "name": "Nhà tưởng niệm ven sông",
+        "question": "Địa điểm đang chờ xác minh. Bỏ qua điểm này trong tuyến minh họa.",
+        "poi": 0,
+        "photo": 70,
+        "context": true
+      },
+      {
+        "name": "Bến thả hoa bờ Nam",
+        "question": "Ghi lại một ký ức của nhóm khi kết thúc bên dòng Thạch Hãn.",
+        "poi": 11,
+        "photo": 70,
+        "context": true
+      }
+    ]
+  }
+]

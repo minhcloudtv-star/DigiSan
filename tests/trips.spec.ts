@@ -82,8 +82,42 @@ async function login(page: Page, email = teacher.email) {
 
 test("giáo viên tạo chuyến đi, ghim kịch bản, quản lý nhóm và cấp lại mã", async ({ page }) => {
   const classId = await seedClass();
-  const { draftId, draftContent } = await seedDraft();
-  await login(page);
+  test.setTimeout(120_000);
+  const filename="nguon-"+randomUUID()+".txt";
+  await login(page,admin.email);
+  await page.goto("/staff/documents/new");
+  await page.locator('[name="document"]').setInputFiles({name:filename,mimeType:"text/plain",buffer:Buffer.from("Nội dung tài liệu nguồn phục vụ chuyến học tại Thành cổ.")});
+  await page.getByRole("button",{name:"Tải lên"}).click();
+  await expect(page.getByRole("heading",{name:filename})).toBeVisible();
+  await page.locator('select[name="organizationId"]').selectOption(testM8OrganizationId);
+  await page.getByLabel("URL bài viết").fill("https://example.org/heritage-source");
+  await page.getByRole("button",{name:"Gán tổ chức"}).click();
+  await expect(page.getByRole("link",{name:"https://example.org/heritage-source"})).toBeVisible();
+  await page.goto("/staff/scripts/new?organizationId="+testM8OrganizationId);
+  await page.getByRole("checkbox",{name:new RegExp(filename)}).check();
+  await page.getByRole("button",{name:"Tạo và lưu bản nháp"}).click();
+  await expect(page.getByRole("heading",{name:"Hành trình qua tư liệu"})).toBeVisible();
+  const draftId=page.url().split("/").at(-1)!;
+  await page.goto("/staff/scripts/review/"+draftId);
+  await page.getByRole("combobox",{name:"Chuyên gia",exact:true}).selectOption(expert.email);
+  await page.getByRole("button",{name:"Giao duyệt"}).click();
+  await expect(page.getByText("Đã phân công chuyên gia.")).toBeVisible();
+  async function switchRole(email:string){
+    await page.goto("/staff");await page.getByRole("button",{name:"Đăng xuất"}).click();
+    await expect(page).toHaveURL(/\/login$/);await login(page,email);
+  }
+  await switchRole(expert.email);
+  await page.goto("/staff/scripts/review/"+draftId);
+  await page.getByRole("button",{name:"Duyệt",exact:true}).click();
+  await expect(page.getByText("Đã lưu kết quả duyệt.")).toBeVisible();
+  await switchRole(teacher.email);
+  await page.goto("/staff/scripts/teacher-review/"+draftId);
+  await page.getByRole("button",{name:"Lưu hoạt động và duyệt bước hai"}).click();
+  await expect(page.getByText(/Đã duyệt hoạt động ·/)).toBeVisible();
+  const draftDb=testDb();
+  let draftContent:typeof content;
+  try{draftContent=(await draftDb.query("SELECT content FROM script_drafts WHERE id=$1",[draftId])).rows[0].content}finally{await draftDb.end();}
+
   await page.goto("/staff/trips/new");
   await expect(page.getByLabel("Kịch bản đã qua hai bước duyệt").locator(`option[value="${draftId}"]`)).toHaveCount(1);
   await page.getByLabel("Lớp").selectOption(classId);
@@ -94,6 +128,8 @@ test("giáo viên tạo chuyến đi, ghim kịch bản, quản lý nhóm và c�
   await page.getByRole("button", { name: "Tạo chuyến đi" }).click();
   await createRequestPromise;
   await expect(page.getByRole("heading", { name: "Đã tạo chuyến đi" })).toBeVisible();
+  const qr = await page.getByRole("img",{name:"Mã QR cho nhóm tham gia"}).getAttribute("src");
+  expect(qr).toMatch(/^data:image\/png/);
   const joinCode = (await page.locator("p.font-mono").textContent())!.trim();
   expect(joinCode).toMatch(/^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{8}$/);
   const detailLink = page.getByRole("link", { name: "Mở chuyến đi" });
@@ -105,8 +141,78 @@ test("giáo viên tạo chuyến đi, ghim kịch bản, quản lý nhóm và c�
   await page.getByRole("button", { name: "Thêm nhóm" }).click();
   await expect(page.getByText("Nhóm 1", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Lên kế hoạch" }).click();
+  await page.getByRole("link",{name:"Điểm GPS, theo dõi nhóm và báo cáo"}).click();
+  await page.getByLabel("Vĩ độ").fill("16.75");
+  await page.getByLabel("Kinh độ").fill("107.18");
+  await page.getByLabel("Bán kính (m)").fill("50");
+  await page.getByRole("button",{name:"Lưu điểm GPS"}).click();
+  await expect(page.getByText("Đã lưu thay đổi.")).toBeVisible();
+  await page.getByRole("link",{name:"‹ Quản lý chuyến đi"}).click();
   await page.getByRole("button", { name: "Bắt đầu chuyến đi" }).click();
   await expect(page.getByText("Trạng thái:").locator(".." )).toContainText("Đang diễn ra");
+
+  const learner = await page.context().browser()!.newContext();
+  const replacement = await page.context().browser()!.newContext();
+  try {
+    const student = await learner.newPage();
+    const other = await replacement.newPage();
+    for (const device of [student, other]) {
+      await device.goto("http://127.0.0.1:3100/join");
+      if(device===student){
+        await student.evaluate(async data=>{
+          const poster=new Image();poster.src=data!;await poster.decode();
+          const canvas=document.createElement("canvas");canvas.width=canvas.height=380;
+          const context=canvas.getContext("2d")!;
+          const paint=()=>{context.imageSmoothingEnabled=false;context.drawImage(poster,0,0,380,380)};
+          paint();setInterval(paint,100);
+          Object.defineProperty(navigator.mediaDevices,"getUserMedia",{value:async()=>canvas.captureStream(10)});
+        },qr);
+        await student.getByRole("button",{name:"Quét mã QR"}).click();
+        await expect(student.getByLabel("Mã chuyến đi")).toHaveValue(joinCode);
+      }else await device.getByLabel("Mã chuyến đi").fill(joinCode);
+      await device.getByRole("button", {name:"Tìm chuyến đi"}).click();
+      await expect(device.getByLabel("Nhóm của bạn")).toBeVisible();
+    }
+    await Promise.all([student,other].map(device=>device.getByRole("button",{name:"Vào nhóm"}).click()));
+    await expect.poll(()=>[student,other].filter(device=>device.url().endsWith("/group")).length).toBe(1);
+    const [winner, next] = student.url().endsWith("/group") ? [student,other] : [other,student];
+    await expect(next.getByText(/Không thể nhận nhóm/)).toBeVisible();
+    await page.getByText("Đổi thiết bị",{exact:true}).click();
+    await page.getByRole("button",{name:"Cấp mã đổi thiết bị"}).click();
+    await expect(page.locator("output")).toContainText("10 phút");
+    await next.getByLabel("Mã đổi thiết bị").fill((await page.locator("output").innerText()).split(" ")[0]);
+    await next.getByRole("button",{name:"Vào nhóm"}).click();
+    await expect(next).toHaveURL(/\/group$/);
+    await winner.reload();
+    await expect(winner).toHaveURL(/\/join$/);
+    if (process.env.M2_TEST_PRODUCTION === "1") {
+      await next.context().grantPermissions(["geolocation"]);
+      await next.context().setGeolocation({latitude:16.70,longitude:107.18,accuracy:4});
+      await next.getByRole("button",{name:"Check-in GPS"}).click();
+      await expect(next.getByText(/chưa nằm đủ gần/)).toBeVisible();
+      await expect(next.getByLabel("Câu trả lời của nhóm")).toHaveCount(0);
+      await next.context().setGeolocation({latitude:16.75,longitude:107.18,accuracy:4});
+    }
+    await next.getByRole("button",{name:"Check-in GPS"}).click();
+    await expect(next.getByLabel("Câu trả lời của nhóm")).toBeVisible();
+    await next.getByRole("button",{name:"Xin gợi ý tiếp theo"}).click();
+    await expect(next.getByRole("heading",{name:"Ba lô tư liệu"})).toBeVisible();
+    await next.getByLabel("Hỏi theo tài liệu đã duyệt").fill("Tài liệu nguồn ghi nội dung gì?");
+    await next.getByRole("button",{name:"Hỏi AI Tutor"}).click();
+    await expect(next.getByText(/Trích đoạn liên quan/)).toBeVisible();
+    await next.getByLabel("Câu trả lời của nhóm").fill("Minh chứng của nhóm ở chặng đầu.");
+    await next.getByRole("button",{name:"Lưu và tiếp tục"}).click();
+    await expect(next.getByText("Chờ giáo viên chấm")).toBeVisible();
+    await page.getByRole("link",{name:"Điểm GPS, theo dõi nhóm và báo cáo"}).click();
+    await page.locator("summary").filter({hasText:"Đã nộp"}).click();
+    await page.getByLabel("Điểm (0–10)").fill("8");
+    await page.getByRole("button",{name:"Lưu điểm"}).click();
+    await expect(page.getByText("Đã lưu thay đổi.")).toBeVisible();
+    await next.reload();
+    await expect(next.getByText("8/10 điểm")).toBeVisible();
+    await page.getByRole("link",{name:"‹ Quản lý chuyến đi"}).click();
+
+  } finally { await learner.close(); await replacement.close(); }
 
   const db = testDb();
   try {
@@ -143,6 +249,22 @@ test("giáo viên tạo chuyến đi, ghim kịch bản, quản lý nhóm và c�
     expect(codes.rows[0].revoked_at).not.toBeNull();
     expect(codes.rows[1].revoked_at).toBeNull();
   } finally { await checkDb.end(); }
+  await page.getByRole("button",{name:"Hoàn tất chuyến đi"}).click();
+  await page.getByRole("link",{name:"Điểm GPS, theo dõi nhóm và báo cáo"}).click();
+  await expect(page.getByRole("heading",{name:"Báo cáo chuyến học"})).toBeVisible();
+  await expect(page.getByText(/Tổng điểm đã chấm: 8/)).toBeVisible();
+  const retentionDb=testDb();
+  try {
+    const tripId=tripPath!.split("/").at(-1);
+    await retentionDb.query("UPDATE trips SET completed_at=now()-interval '91 days' WHERE id=$1",[tripId]);
+    const {purgeExpired}=await import("../src/lib/learning/repository");
+    await withTestDatabase(purgeExpired);
+    for(const table of ["group_devices","group_work","group_interactions"]){
+      const left=await retentionDb.query("SELECT 1 FROM "+table+" w JOIN trip_groups g ON g.id=w.group_id WHERE g.trip_id=$1",[tripId]);
+      expect(left.rowCount).toBe(0);
+    }
+  }finally{await retentionDb.end()}
+
 });
 
 test("server action từ chối trực tiếp draft chưa duyệt và người không đủ quyền", async ({ page, browser }) => {

@@ -20,7 +20,7 @@ export async function findSourceDocuments(organizationId: string, ids: string[])
 export async function listDrafts(organizationId?: string): Promise<ScriptDraft[]> {
   return (await getDb().query<ScriptDraft>(
     `SELECT d.id,d.organization_id AS "organizationId",d.title,d.content,d.provider,d.model,d.created_by AS "createdBy",d.created_at AS "createdAt",
-      COALESCE(array_agg(src.title) FILTER (WHERE src.title IS NOT NULL), '{}') AS "sourceTitles"
+      COALESCE(array_agg(src.title ORDER BY src.title,src.id) FILTER (WHERE src.title IS NOT NULL), '{}') AS "sourceTitles"
      FROM script_drafts d LEFT JOIN script_draft_sources ds ON ds.draft_id=d.id
      LEFT JOIN documents src ON src.id=ds.document_id WHERE ($1::uuid IS NULL OR d.organization_id=$1)
      GROUP BY d.id ORDER BY d.created_at DESC`, [organizationId ?? null],
@@ -30,7 +30,7 @@ export async function listDrafts(organizationId?: string): Promise<ScriptDraft[]
 export async function findDraft(id: string, organizationId?: string): Promise<ScriptDraft | null> {
   return (await getDb().query<ScriptDraft>(
     `SELECT d.id,d.organization_id AS "organizationId",d.title,d.content,d.provider,d.model,d.created_by AS "createdBy",d.created_at AS "createdAt",
-      COALESCE(array_agg(src.title) FILTER (WHERE src.title IS NOT NULL), '{}') AS "sourceTitles"
+      COALESCE(array_agg(src.title ORDER BY src.title,src.id) FILTER (WHERE src.title IS NOT NULL), '{}') AS "sourceTitles"
      FROM script_drafts d LEFT JOIN script_draft_sources ds ON ds.draft_id=d.id
      LEFT JOIN documents src ON src.id=ds.document_id WHERE d.id=$1 AND ($2::uuid IS NULL OR d.organization_id=$2)
      GROUP BY d.id`, [id, organizationId ?? null],

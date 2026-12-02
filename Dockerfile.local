@@ -1,0 +1,7 @@
+FROM node:24-bookworm-slim
+WORKDIR /app
+COPY package.json package-lock.json ./
+RUN npm ci
+COPY . .
+ENV NODE_ENV=development
+CMD ["sh", "-ec", "node scripts/migrate.mjs && node scripts/seed-local.mjs && exec npm run dev -- --hostname 0.0.0.0 --port 3000"]

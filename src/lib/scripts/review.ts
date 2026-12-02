@@ -30,6 +30,7 @@ export function calculateHistoryHash(content: DraftOutput, sources: ReviewSource
     title: content.title,
     synopsis: content.synopsis,
     story: content.story,
+    ...(content.extensions.journeyId ? { journeyId: content.extensions.journeyId } : {}),
     claims: content.tasks.map((task) => ({ sourceIds: [...task.sourceIds].sort(), unverifiedClaims: task.unverifiedClaims })),
     sources: [...sources].sort((a, b) => a.id.localeCompare(b.id)),
   });

@@ -1,5 +1,6 @@
 "use server";
 
+import QRCode from "qrcode";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAccount } from "@/lib/auth/session";
@@ -8,7 +9,7 @@ import {
 } from "@/lib/trips/repository";
 import type { TripStatus } from "@/lib/trips/schema";
 
-export type TripActionState = { tripId?: string; joinCode?: string; error?: string };
+export type TripActionState = { tripId?: string; joinCode?: string; qr?: string; error?: string };
 
 function formText(formData: FormData, key: string) {
   const value = formData.get(key);
@@ -36,7 +37,7 @@ export async function createTripAction(_previousState: TripActionState, formData
       scheduledAt: parseScheduledAt(formData),
     }, account);
     revalidatePath("/staff/trips");
-    return { tripId: result.id, joinCode: result.joinCode };
+    return { tripId: result.id, joinCode: result.joinCode, qr: await QRCode.toDataURL(result.joinCode) };
   } catch (error) {
     return { error: errorMessage(error, "Không thể tạo chuyến đi.") };
   }
@@ -95,7 +96,7 @@ export async function rotateTripJoinCodeAction(_previousState: TripActionState, 
   try {
     const joinCode = await rotateTripJoinCode(tripId, account);
     revalidatePath(`/staff/trips/${tripId}`);
-    return { joinCode };
+    return { joinCode, qr: await QRCode.toDataURL(joinCode) };
   } catch (error) {
     return { error: errorMessage(error, "Không thể cấp lại mã tham gia.") };
   }
@@ -117,4 +118,10 @@ export async function changeTripStatusAction(formData: FormData): Promise<void> 
     redirect(`/staff/trips/${tripId}?error=${message}`);
   }
   redirect(`/staff/trips/${tripId}`);
+}
+
+export async function recoverDevice(_previous:string,form:FormData) {
+  const {issueRecovery}=await import("@/lib/participation/access");
+  const code=await issueRecovery(formText(form,"trip"),formText(form,"group"),await requireAccount());
+  return code ? code+" · có hiệu lực 10 phút" : "Nhóm chưa có phiên hoặc không thể cấp mã.";
 }

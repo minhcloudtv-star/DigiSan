@@ -27,7 +27,12 @@ test("admin tạo, sửa, tải lại và đọc dữ liệu từ PostgreSQL", a
   await page.getByLabel("Tên đơn vị", { exact: true }).fill("Đơn vị đã sửa");
   await page.getByLabel("Loại đơn vị").selectOption("education_unit");
   await page.getByLabel("Địa chỉ (tùy chọn)").fill("Quảng Trị");
+  const saved = page.waitForResponse(response =>
+    new URL(response.url()).pathname.startsWith(base + "/") &&
+    response.request().method() === "POST" && response.status() < 400
+  );
   await page.getByRole("button", { name: "Lưu hồ sơ" }).click();
+  await saved;
   await expect(page.getByRole("status")).toBeVisible();
   await page.reload();
   await expect(page.getByLabel("Tên đơn vị", { exact: true })).toHaveValue("Đơn vị đã sửa");

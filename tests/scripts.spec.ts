@@ -49,6 +49,7 @@ test("teacher và expert chỉ xem draft thuộc tổ chức cấu hình của h
     await expect(page.getByRole("heading", { name: "Hành trình qua tư liệu" })).toBeVisible();
     await page.goto("/staff");
     await page.getByRole("button", { name: "Đăng xuất" }).click();
+    await expect(page).toHaveURL(/\/login$/);
   }
 });
 
