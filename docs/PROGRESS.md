@@ -2,12 +2,12 @@
 
 ## Theo dõi thực hiện
 
-- Mốc hiện tại: M1
-- Đã hoàn thành:
-- Đang thực hiện:
-- Kết quả test/lint:
-- Vướng mắc:
-- Ghi chú/bàn giao:
+- Mốc hiện tại: M3
+- Đã hoàn thành: M1 — bộ khung chạy được; M2 — đăng nhập, phiên và kiểm tra quyền người phụ trách.
+- Đang thực hiện: Chuẩn bị M3; chưa triển khai. Cần chốt trường hồ sơ nhà trường/đơn vị, quyền quản lý và phương án lưu dữ liệu trước khi code.
+- Kết quả test/lint: 02/12/2026, Node.js 24.23.0; `npm test`: 22/22 pass trên Chromium desktop/mobile sau khi bổ sung các tình huống lỗi và thao tác ngược (gồm 2 test M1 giữ nguyên); `M2_TEST_PRODUCTION=1 npm test`: 16/16 pass, gồm cookie Secure; `npm run lint`, `npm run typecheck`, `npm run build`: pass. `npm run auth:hash` đã chạy thử qua terminal với dữ liệu kiểm thử.
+- Vướng mắc: Không có lỗi chặn nghiệm thu M2. Dev/build tiếp tục dùng Webpack theo M1.
+- Ghi chú/bàn giao: Xem README.md để tạo hash và cấu hình AUTH_ACCOUNTS trong .env. Chưa tạo tài khoản thật. Phiên lưu trong bộ nhớ một tiến trình, restart mất phiên; cần kho phiên dùng chung và giới hạn thử sai trước khi mở công khai/nhiều tiến trình. Chưa cài backend/DB/AI.
 
 ## Nguyên tắc thực hiện
 
@@ -24,12 +24,33 @@
 
 ### M1 — Bộ khung chạy được
 
+- Trạng thái: **Đã hoàn thành ngày 02/12/2026**.
+- Kết quả: trang chủ tiếng Việt chạy được ở dev và production (HTTP 200); `npm test` 2/2 pass trên Chromium desktop/mobile; `npm run lint`, `npm run typecheck` và `npm run build` pass. Test và lint đã được tự chạy lại để xác minh, cả hai trả mã thoát 0.
+- Quyết định thư viện và công cụ:
+  - Next.js 16.4.6 (App Router), React/React DOM 19.3.0: dựng nền giao diện và định tuyến theo stack đã duyệt.
+  - TypeScript 5.9.3 cùng bộ khai báo kiểu Node/React: kiểm tra kiểu trong quá trình phát triển.
+  - Tailwind CSS 4.3.3, @tailwindcss/postcss 4.3.3 và PostCSS 8.5.34: xây dựng giao diện thích ứng, tích hợp CSS vào quá trình build.
+  - Playwright 1.65.2 và Chromium: kiểm tra trang chủ trên trình duyệt thật ở desktop và kích thước điện thoại; chưa cần thêm Vitest cho phạm vi M1.
+  - ESLint 9.39.5 và eslint-config-next 16.4.6: kiểm tra quy tắc Next.js/TypeScript; lint không chấp nhận warning.
+  - Node.js 24.x, đã kiểm tra với 24.23.0; npm và package-lock.json: thống nhất runtime và cài lại dependencies bằng `npm ci`.
+  - Dùng Webpack có sẵn trong Next.js cho dev/build vì Turbopack gặp lỗi mở cổng nội bộ trong môi trường kiểm tra.
+  - Dùng font hệ thống để không phụ thuộc tải font ngoài; chưa cài backend, DB, AI hoặc thư viện nghiệp vụ vì chưa cần cho M1.
+
 - Phụ thuộc: chưa có; cần chốt stack và công cụ test/lint trước khi code.
 - Mục tiêu: có project và trang chủ chạy được.
 - Việc cần làm: dựng project tối thiểu, trang chủ, cấu hình chạy dev/test/lint/build và hướng dẫn chạy ngắn.
 - Tiêu chí xong: khởi động được trang chủ; test kiểm tra trang chủ pass; test, lint và build chạy thành công bằng scripts đã cấu hình.
 
 ### M2 — Đăng nhập người phụ trách
+
+- Trạng thái: **Đã hoàn thành ngày 02/12/2026** theo phương án thí điểm đã duyệt.
+- Quyết định: email/mật khẩu; tài khoản cấp sẵn qua AUTH_ACCOUNTS phía server, mật khẩu dạng salt:hash scrypt; không thêm thư viện, dùng node:crypto và Next.js Server Actions.
+- Quyền ban đầu: admin, teacher, expert đều vào /staff; chỉ admin xem nội dung /staff/admin. Chưa chốt quyền nghiệp vụ của các mốc sau.
+- Phiên: token ngẫu nhiên 32 byte, kho phiên giữ hash token trong bộ nhớ server; hết hạn sau 8 giờ; đăng xuất thu hồi phiên và xóa cookie. Cookie HttpOnly, SameSite=Lax, Secure ở production; production cần HTTPS.
+- Kết quả: đăng nhập hợp lệ, lỗi đăng nhập, giữ phiên khi tải lại, chặn khách/token giả, phân quyền ba vai trò và thu hồi cookie cũ sau đăng xuất đều được kiểm tra. Hết hạn được kiểm tra trực tiếp ở kho phiên bằng thời gian mô phỏng.
+- Kiểm thử bổ sung: tests/auth-errors.spec.ts kiểm tra bỏ trống từng ô/cả hai kể cả bỏ kiểm tra trình duyệt, email sai định dạng, nhập sai rồi sửa đúng, mở login khi đã đăng nhập, quay lại/tải lại sau đăng xuất và tab khác mất quyền sau đăng xuất. Tổng cộng 22/22 test dev pass; lint pass, mã thoát 0. Bộ production 16/16 pass trước khi bổ sung file test lỗi; chưa chạy lại 22 test trên production.
+- Hồi quy: tests/home.spec.ts không bị sửa và cả hai test M1 tiếp tục pass. Lần test M2 đầu có lỗi bộ chọn alert trùng route announcer Next.js; đã đặt tên truy cập riêng và sửa bộ chọn trong test mới.
+- Giới hạn đã duyệt: chưa đăng ký/quên mật khẩu/quản lý tài khoản; cấu hình tài khoản cần restart; kho phiên chỉ dùng một tiến trình. Không có thay đổi schema DB.
 
 - Phụ thuộc: M1; chốt cách đăng nhập, cấp tài khoản và quyền ban đầu.
 - Mục tiêu: người phụ trách truy cập bằng tài khoản.
