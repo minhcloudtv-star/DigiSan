@@ -1,0 +1,150 @@
+# Tiến độ — AI HERITAGE
+
+## Theo dõi thực hiện
+
+- Mốc hiện tại: M1
+- Đã hoàn thành:
+- Đang thực hiện:
+- Kết quả test/lint:
+- Vướng mắc:
+- Ghi chú/bàn giao:
+
+## Nguyên tắc thực hiện
+
+- Căn cứ: SPEC.md đã duyệt; mỗi mốc là một phần việc nhỏ, mục tiêu hoàn thành trong một phiên.
+- Mỗi mốc dùng lại kết quả các mốc phụ thuộc; có dữ liệu kiểm thử để chạy và kiểm tra riêng phần việc của mốc.
+- Trước khi code: tóm tắt kế hoạch và chờ đồng ý theo agent.md.
+- Chốt các câu hỏi còn mở liên quan trong SPEC trước khi triển khai mốc; không tự chọn thay người dùng. Duyệt SPEC không đồng nghĩa đã chốt stack hoặc các câu hỏi còn mở.
+- Không xóa file, đổi thư viện hoặc sửa schema DB nếu chưa hỏi; secret/API key dùng .env.
+- Sau mỗi thay đổi chạy test và lint; chỉ đánh dấu hoàn thành khi cả hai pass và đạt tiêu chí của mốc. Ghi lệnh và kết quả vào phần theo dõi.
+- Các lệnh npm trong agent.md là giả định; M1 phải cấu hình và kiểm tra scripts thực tế.
+- Tiêu chí nghiệp vụ dưới đây lấy từ SPEC §5; M1 là mốc nền bổ sung theo yêu cầu của người dùng.
+
+## Các mốc
+
+### M1 — Bộ khung chạy được
+
+- Phụ thuộc: chưa có; cần chốt stack và công cụ test/lint trước khi code.
+- Mục tiêu: có project và trang chủ chạy được.
+- Việc cần làm: dựng project tối thiểu, trang chủ, cấu hình chạy dev/test/lint/build và hướng dẫn chạy ngắn.
+- Tiêu chí xong: khởi động được trang chủ; test kiểm tra trang chủ pass; test, lint và build chạy thành công bằng scripts đã cấu hình.
+
+### M2 — Đăng nhập người phụ trách
+
+- Phụ thuộc: M1; chốt cách đăng nhập, cấp tài khoản và quyền ban đầu.
+- Mục tiêu: người phụ trách truy cập bằng tài khoản.
+- Việc cần làm: luồng đăng nhập, phiên truy cập và kiểm tra quyền theo phương án được duyệt.
+- Tiêu chí xong: tài khoản kiểm thử hợp lệ đăng nhập được; truy cập màn hình đúng quyền đã thống nhất. Đối chiếu SPEC: Đăng nhập và tham gia, Màn hình người phụ trách.
+
+### M3 — Quản lý nhà trường/đơn vị
+
+- Phụ thuộc: M2; chốt trường hồ sơ và quyền quản lý.
+- Mục tiêu: quản lý tổ chức giáo dục.
+- Việc cần làm: lưu và hiển thị hồ sơ tổ chức; màn hình thao tác theo quyền được duyệt.
+- Tiêu chí xong: người được phân quyền quản lý và xem lại được hồ sơ tổ chức theo các thao tác đã thống nhất. Đối chiếu SPEC: Quản lý tổ chức.
+
+### M4 — Quản lý giáo viên và lớp
+
+- Phụ thuộc: M3; chốt trường hồ sơ và quan hệ giáo viên/lớp.
+- Mục tiêu: quản lý giáo viên, lớp trong tổ chức.
+- Việc cần làm: hồ sơ giáo viên, lớp, liên kết tổ chức và màn hình tương ứng.
+- Tiêu chí xong: người được phân quyền quản lý, xem lại được giáo viên và lớp liên quan trong tổ chức. Đối chiếu SPEC: Quản lý tổ chức.
+
+### M5 — Tải và đọc tài liệu lịch sử
+
+- Phụ thuộc: M2; chốt định dạng, nguồn, quyền sử dụng và quyền truy cập tài liệu.
+- Mục tiêu: có tài liệu nguồn cho kịch bản.
+- Việc cần làm: màn hình tải tài liệu, lưu và đọc nội dung thuộc định dạng đã chốt.
+- Tiêu chí xong: tài liệu kiểm thử thuộc định dạng được chấp thuận tải thành công và đọc lại được nội dung. Đối chiếu SPEC: Tài liệu và soạn kịch bản, Màn hình người phụ trách.
+
+### M6 — AI soạn bản nháp kịch bản
+
+- Phụ thuộc: M5; chốt nhà cung cấp AI, cấu trúc nhiệm vụ và giới hạn nội dung.
+- Mục tiêu: tạo cốt truyện, nhiệm vụ từ tài liệu có sẵn.
+- Việc cần làm: tích hợp AI soạn nháp; lưu, hiển thị bản nháp và tài liệu nguồn.
+- Tiêu chí xong: từ tài liệu kiểm thử, AI tạo bản nháp có cốt truyện và nhiệm vụ để xem lại. Đối chiếu SPEC: Tài liệu và soạn kịch bản.
+
+### M7 — Chuyên gia duyệt lịch sử
+
+- Phụ thuộc: M6; chốt quyền chuyên gia và quy tắc duyệt lại.
+- Mục tiêu: hoàn tất bước duyệt nội dung lịch sử.
+- Việc cần làm: màn hình duyệt chuyên gia, lưu kết quả bước một; kiểm tra trạng thái kịch bản.
+- Tiêu chí xong: chuyên gia duyệt được bản nháp; kịch bản chỉ qua bước một vẫn chưa được dùng cho chuyến đi. Đối chiếu SPEC: Duyệt nội dung.
+
+### M8 — Giáo viên hoàn tất duyệt hoạt động
+
+- Phụ thuộc: M7; chốt giới hạn chỉnh sửa và trường hợp cần chuyên gia duyệt lại.
+- Mục tiêu: kịch bản sẵn sàng cho học sinh.
+- Việc cần làm: màn hình điều chỉnh hoạt động và duyệt bước hai; kiểm tra điều kiện sử dụng.
+- Tiêu chí xong: kịch bản thiếu một bước không đủ điều kiện sử dụng; hoàn tất hai bước thì đủ điều kiện chọn cho chuyến đi. Đối chiếu SPEC: Duyệt nội dung.
+
+### M9 — Tạo chuyến đi và nhóm
+
+- Phụ thuộc: M4, M8; chốt trường chuyến đi, quy mô nhóm và cách cấp mã.
+- Mục tiêu: giáo viên chuẩn bị đoàn tham quan.
+- Việc cần làm: tạo chuyến đi, chọn kịch bản đã duyệt, gắn lớp và nhóm, cấp mã/QR tham gia.
+- Tiêu chí xong: giáo viên tạo, xem lại được chuyến đi và nhóm; chỉ chọn được kịch bản đủ hai bước duyệt. Đối chiếu SPEC: Quản lý tổ chức, Duyệt nội dung, Màn hình người phụ trách.
+
+### M10 — Nhóm tham gia bằng mã/QR
+
+- Phụ thuộc: M9; chốt thời hạn mã và cách khôi phục phiên/đổi thiết bị.
+- Mục tiêu: học sinh vào đúng nhóm trên thiết bị dùng chung.
+- Việc cần làm: màn hình nhập mã/quét QR, xác định nhóm và chuyến đi.
+- Tiêu chí xong: dùng mã hoặc QR kiểm thử tham gia đúng nhóm/chuyến đi trên một thiết bị, không cần tài khoản học sinh. Đối chiếu SPEC: Đăng nhập và tham gia.
+
+### M11 — Bản đồ điểm nhiệm vụ
+
+- Phụ thuộc: M10; chốt nhà cung cấp bản đồ, địa điểm, tuyến và tọa độ điểm.
+- Mục tiêu: nhóm nhìn được các điểm nhiệm vụ.
+- Việc cần làm: liên kết điểm với nhiệm vụ/kịch bản; hiển thị bản đồ trong chuyến đi.
+- Tiêu chí xong: sau khi tham gia, nhóm mở được bản đồ và thấy các điểm nhiệm vụ của chuyến đi. Đối chiếu SPEC: Bản đồ/GPS, Màn hình học sinh.
+
+### M12 — GPS mở nhiệm vụ
+
+- Phụ thuộc: M11; chốt bán kính, sai số, cách xử lý lỗi và quyền vị trí.
+- Mục tiêu: kiểm tra vị trí trước khi mở nhiệm vụ.
+- Việc cần làm: lấy vị trí, kiểm tra điều kiện mở; hỗ trợ kiểm thử bằng vị trí mô phỏng.
+- Tiêu chí xong: với tọa độ kiểm thử trong/ngoài điều kiện đã chốt, nhiệm vụ chỉ mở ở trường hợp đủ điều kiện; kiểm tra thêm trên thiết bị thực. Đối chiếu SPEC: Bản đồ/GPS.
+
+### M13 — Trả lời nhiệm vụ và lưu tiến độ
+
+- Phụ thuộc: M12; chốt loại câu trả lời, thứ tự chặng, điểm và thời gian.
+- Mục tiêu: nhóm hoàn thành nhiệm vụ theo cốt truyện.
+- Việc cần làm: màn hình nội dung/câu hỏi, gửi câu trả lời; lưu trạng thái, điểm, thời gian và tiến độ nhóm.
+- Tiêu chí xong: nhóm mở nhiệm vụ đủ điều kiện, gửi câu trả lời, thấy tiến độ cập nhật; đọc lại được câu trả lời và kết quả đã lưu. Đối chiếu SPEC: Nhiệm vụ theo cốt truyện, Lưu dữ liệu.
+
+### M14 — AI dẫn chuyện và hỏi đáp có căn cứ
+
+- Phụ thuộc: M8, M13; chốt xử lý câu hỏi ngoài phạm vi, nguồn tài liệu và bộ câu hỏi kiểm thử.
+- Mục tiêu: nhóm tương tác AI trong phạm vi đã duyệt.
+- Việc cần làm: giao diện chat, dẫn chuyện theo kịch bản, truy xuất tài liệu đã duyệt và lưu lịch sử hỏi đáp.
+- Tiêu chí xong: bộ câu hỏi kiểm thử cho câu trả lời nằm trong phạm vi tài liệu đã duyệt; lịch sử hỏi/đáp đọc lại được theo nhóm. Đối chiếu SPEC: AI hỏi đáp, Lưu dữ liệu, Màn hình học sinh.
+
+### M15 — Gợi ý và độ khó thích ứng
+
+- Phụ thuộc: M14; chốt quy tắc thích ứng, giới hạn và bộ tình huống kiểm thử.
+- Mục tiêu: AI điều chỉnh cách dẫn dắt cho từng nhóm.
+- Việc cần làm: xử lý xin gợi ý, điều chỉnh độ khó theo phản hồi; lưu số lần xin gợi ý.
+- Tiêu chí xong: các tình huống kiểm thử cho thấy gợi ý/độ khó thay đổi đúng quy tắc, không vượt kịch bản; đọc lại đúng số lần xin gợi ý. Đối chiếu SPEC: AI thích ứng, Lưu dữ liệu.
+
+### M16 — Giáo viên theo dõi các nhóm
+
+- Phụ thuộc: M15; chốt quyền xem dữ liệu và cách cập nhật tiến độ.
+- Mục tiêu: giáo viên quan sát được quá trình tham gia.
+- Việc cần làm: màn hình theo dõi nhóm, xem câu trả lời, lịch sử hỏi đáp và số lần xin gợi ý.
+- Tiêu chí xong: sau thao tác của nhóm kiểm thử, giáo viên xem được tiến độ và các dữ liệu tương tác tương ứng. Đối chiếu SPEC: Theo dõi và báo cáo, Lưu dữ liệu.
+
+### M17 — Kết quả nhóm và báo cáo chuyến đi
+
+- Phụ thuộc: M16; chốt quyền, thời hạn lưu và thông tin báo cáo.
+- Mục tiêu: xem lại kết quả học tập sau chuyến đi.
+- Việc cần làm: màn hình kết quả nhóm và báo cáo cho giáo viên từ dữ liệu đã lưu.
+- Tiêu chí xong: nhóm xem được kết quả của mình; giáo viên xem được báo cáo có tiến độ, điểm, thời gian theo quy tắc đã chốt. Đối chiếu SPEC: Theo dõi và báo cáo, Lưu dữ liệu, Màn hình học sinh.
+
+### M18 — Kiểm tra luồng đầy đủ
+
+- Phụ thuộc: M17.
+- Mục tiêu: xác nhận các phần bắt buộc hoạt động cùng nhau.
+- Việc cần làm: chạy luồng tài liệu → soạn → duyệt hai bước → tạo chuyến đi → tham gia → bản đồ/GPS → nhiệm vụ/AI → kết quả/báo cáo; kiểm tra quyền các màn hình.
+- Tiêu chí xong: luồng hoàn tất với dữ liệu kiểm thử; đạt toàn bộ tiêu chí SPEC §5 và các quy tắc đã chốt; test/lint pass, ghi nhận kết quả thực tế trước khi đề nghị nghiệm thu.
+

@@ -1,0 +1,18 @@
+# Secret
+.env
+.env.*
+!.env.example
+
+# Phụ thuộc và build
+node_modules/
+dist/
+build/
+.next/
+__pycache__/
+.venv/
+
+# Hệ thống và editor
+.DS_Store
+.idea/
+.vscode/
+*.log
