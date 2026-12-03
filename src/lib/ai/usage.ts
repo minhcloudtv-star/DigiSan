@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { getDb } from "@/lib/db";
+import { getDb } from "../db";
 
 const MAX_RESERVED_COST_USD = 0.0138;
 const configuredBudget = Number(process.env.AI_MONTHLY_BUDGET_USD || "5");

@@ -1,3 +1,5 @@
+import { displayLabel } from "@/lib/legacy-label";
+import { DeviceRecovery } from "../device";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireAccount } from "@/lib/auth/session";
@@ -36,7 +38,8 @@ export default async function TripDetailPage({ params, searchParams }: {
 
   return <main className="mx-auto max-w-4xl px-6 py-16">
     <Link href="/staff/trips" className="underline">Chuyến đi</Link>
-    <h1 className="my-6 text-3xl font-bold">{trip.name}</h1>
+    <h1 className="my-6 text-3xl font-bold">{displayLabel(trip.name)}</h1>
+    <Link className="underline" href={`/staff/trips/${id}/learning`}>Điểm GPS, theo dõi nhóm và báo cáo</Link>
     {error && <p className="mb-5 rounded border border-red-700 p-3" role="alert">{error}</p>}
     <section className="space-y-2 rounded border p-5">
       <p>Trạng thái: <strong>{statusLabels[trip.status]}</strong></p>
@@ -51,7 +54,7 @@ export default async function TripDetailPage({ params, searchParams }: {
       <summary className="cursor-pointer font-semibold">Sửa chuyến đi</summary>
       <form action={updateTripAction} className="mt-4 space-y-4">
         <input type="hidden" name="tripId" value={trip.id} />
-        <label className="block">Tên chuyến đi<input className="mt-1 block w-full rounded border p-2" name="name" maxLength={160} defaultValue={trip.name} required /></label>
+        <label className="block">Tên chuyến đi<input className="mt-1 block w-full rounded border p-2" name="name" maxLength={160} defaultValue={displayLabel(trip.name)} required /></label>
         <label className="block">Lớp<select className="mt-1 block w-full rounded border p-2" name="classId" defaultValue={trip.classId}>{options.classes.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
         <label className="block">Kịch bản đã qua hai bước duyệt
           <select className="mt-1 block w-full rounded border p-2" name="scriptDraftId" required defaultValue={options.scripts.some((item) => item.id === trip.scriptDraftId) ? trip.scriptDraftId : ""}>
@@ -67,7 +70,7 @@ export default async function TripDetailPage({ params, searchParams }: {
     <section className="mt-8">
       <h2 className="text-2xl font-semibold">Nhóm</h2>
       {trip.groups.length ? <ul className="mt-4 space-y-3">{trip.groups.map((group) => <li key={group.id} className="flex flex-wrap items-center justify-between gap-3 rounded border p-3">
-        <span>{group.name}</span>
+        <span>{displayLabel(group.name)}</span>{canEdit && ["planned","in_progress"].includes(trip.status) && <DeviceRecovery trip={trip.id} group={group.id}/>}
         {editable && canEdit && <form action={removeTripGroupAction}><input type="hidden" name="tripId" value={trip.id} /><input type="hidden" name="groupId" value={group.id} /><button className="underline">Xóa nhóm</button></form>}
       </li>)}</ul> : <p className="mt-3">Chưa có nhóm.</p>}
       {editable && canEdit && <form action={addTripGroupAction} className="mt-5 flex flex-wrap gap-3">

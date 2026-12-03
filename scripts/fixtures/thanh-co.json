@@ -1,0 +1,332 @@
+{
+  "organizations": [
+    {
+      "id": "bebeb9b0-4c8d-44d4-b4fd-781aae85f0b2",
+      "code": "DIGISAN_LOCAL",
+      "name": "Trường thực hành DigiSan (local)",
+      "type": "school",
+      "address": ""
+    }
+  ],
+  "teachers": [
+    {
+      "id": "2044b28a-a1f2-41a2-9066-5538ea182806",
+      "organization_id": "bebeb9b0-4c8d-44d4-b4fd-781aae85f0b2",
+      "name": "Giáo viên local",
+      "email": "teacher@digisan.test"
+    }
+  ],
+  "classes": [
+    {
+      "id": "6a8bbc84-6059-42bd-aeb3-070d7262af67",
+      "organization_id": "bebeb9b0-4c8d-44d4-b4fd-781aae85f0b2",
+      "teacher_id": "2044b28a-a1f2-41a2-9066-5538ea182806",
+      "name": "Lớp thực hành 11A1",
+      "grade": "",
+      "school_year": ""
+    }
+  ],
+  "documents": [
+    {
+      "id": "0167601b-32d0-4049-9389-3c32e1c8aa40",
+      "filename": "thanh-co.txt",
+      "content": "Thành cổ Quảng Trị gắn với cuộc chiến đấu 81 ngày đêm năm 1972. Đây là di tích quốc gia đặc biệt.",
+      "uploaded_by": "admin@digisan.test",
+      "organization_id": "bebeb9b0-4c8d-44d4-b4fd-781aae85f0b2",
+      "title": "Thành cổ Quảng Trị – giới thiệu",
+      "source_url": "https://dulich.quangtri.gov.vn/vi/ditichlichsuthanhcoquangtri"
+    }
+  ],
+  "script_drafts": [
+    {
+      "id": "1c69687a-0022-418b-8882-7320f02c8a4e",
+      "organization_id": "bebeb9b0-4c8d-44d4-b4fd-781aae85f0b2",
+      "title": "81 ngày đêm – Dấu ấn lịch sử",
+      "content": {
+        "story": "Khám phá sự kiện lịch sử năm 1972 thông qua những dấu tích, tư liệu và hiện vật còn được lưu giữ.",
+        "tasks": [
+          {
+            "hints": [
+              "Tìm chi tiết liên quan trên bảng giới thiệu.",
+              "Đối chiếu quan sát với một đoạn trong tài liệu nguồn."
+            ],
+            "title": "Cổng Thành cổ",
+            "content": "Đọc tài liệu của đoàn và quan sát tại điểm.",
+            "question": "Quan sát cổng thành. Nhóm muốn tìm hiểu điều gì về mùa hè 1972?",
+            "sourceIds": [
+              "0167601b-32d0-4049-9389-3c32e1c8aa40"
+            ],
+            "unverifiedClaims": []
+          },
+          {
+            "hints": [
+              "Tìm chi tiết liên quan trên bảng giới thiệu.",
+              "Đối chiếu quan sát với một đoạn trong tài liệu nguồn."
+            ],
+            "title": "Bảo tàng Thành cổ",
+            "content": "Đọc tài liệu của đoàn và quan sát tại điểm.",
+            "question": "Chọn một hiện vật. Nhãn trưng bày cung cấp bằng chứng gì về người từng sử dụng nó?",
+            "sourceIds": [
+              "0167601b-32d0-4049-9389-3c32e1c8aa40"
+            ],
+            "unverifiedClaims": []
+          },
+          {
+            "hints": [
+              "Tìm chi tiết liên quan trên bảng giới thiệu.",
+              "Đối chiếu quan sát với một đoạn trong tài liệu nguồn."
+            ],
+            "title": "Khu ghi dấu 81 ngày đêm",
+            "content": "Đọc tài liệu của đoàn và quan sát tại điểm.",
+            "question": "Dùng tư liệu để giải thích vì sao giai đoạn 28/6–16/9/1972 được nhắc đến ở đây.",
+            "sourceIds": [
+              "0167601b-32d0-4049-9389-3c32e1c8aa40"
+            ],
+            "unverifiedClaims": []
+          },
+          {
+            "hints": [
+              "Tìm chi tiết liên quan trên bảng giới thiệu.",
+              "Đối chiếu quan sát với một đoạn trong tài liệu nguồn."
+            ],
+            "title": "Tường thành và hào thành",
+            "content": "Đọc tài liệu của đoàn và quan sát tại điểm.",
+            "question": "So sánh một chi tiết tường thành hôm nay với ảnh tư liệu. Điều gì có thể kiểm chứng?",
+            "sourceIds": [
+              "0167601b-32d0-4049-9389-3c32e1c8aa40"
+            ],
+            "unverifiedClaims": []
+          },
+          {
+            "hints": [
+              "Tìm chi tiết liên quan trên bảng giới thiệu.",
+              "Đối chiếu quan sát với một đoạn trong tài liệu nguồn."
+            ],
+            "title": "Bia tưởng niệm sinh viên – chiến sĩ",
+            "content": "Đọc tài liệu của đoàn và quan sát tại điểm.",
+            "question": "Dừng đọc văn bia trong yên lặng. Nhóm có thể ghi cảm nhận sau khi rời điểm.",
+            "sourceIds": [
+              "0167601b-32d0-4049-9389-3c32e1c8aa40"
+            ],
+            "unverifiedClaims": []
+          },
+          {
+            "hints": [
+              "Tìm chi tiết liên quan trên bảng giới thiệu.",
+              "Đối chiếu quan sát với một đoạn trong tài liệu nguồn."
+            ],
+            "title": "Đài tưởng niệm trung tâm",
+            "content": "Đọc tài liệu của đoàn và quan sát tại điểm.",
+            "question": "Dành một phút tưởng niệm. Khi đã rời khu vực, cùng chia sẻ điều còn đọng lại.",
+            "sourceIds": [
+              "0167601b-32d0-4049-9389-3c32e1c8aa40"
+            ],
+            "unverifiedClaims": []
+          }
+        ],
+        "title": "81 ngày đêm – Dấu ấn lịch sử",
+        "synopsis": "Khám phá sự kiện lịch sử năm 1972 thông qua những dấu tích, tư liệu và hiện vật còn được lưu giữ.",
+        "extensions": {
+          "journeyId": "J01",
+          "stagePhotos": [
+            16,
+            7,
+            32,
+            11,
+            35,
+            44
+          ]
+        },
+        "schemaVersion": 1
+      },
+      "provider": "heritage",
+      "model": "catalog-v1",
+      "created_by": "admin@digisan.test",
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cost_usd": "0.000000",
+      "review_status": "fully_approved",
+      "assigned_reviewer_email": "expert@digisan.test",
+      "assigned_reviewer_name": "Chuyên gia local",
+      "history_revision": 1
+    }
+  ],
+  "script_draft_sources": [
+    {
+      "draft_id": "1c69687a-0022-418b-8882-7320f02c8a4e",
+      "document_id": "0167601b-32d0-4049-9389-3c32e1c8aa40"
+    }
+  ],
+  "script_review_events": [
+    {
+      "id": "ce040b7c-4f4b-4688-a9fb-acb60ed4ec68",
+      "draft_id": "1c69687a-0022-418b-8882-7320f02c8a4e",
+      "stage": "expert",
+      "history_revision": 1,
+      "history_hash": "a151f93f1110d13af5c10f7072049ec1d03a75546b70e88102bd472fe7e4f918",
+      "reviewer_email": "expert@digisan.test",
+      "reviewer_name": "Chuyên gia local",
+      "outcome": "approved",
+      "comment": "",
+      "activity_hash": null,
+      "reviewer_teacher_id": null
+    },
+    {
+      "id": "343b11a5-2d8e-4cff-b9a2-11edb3b194b0",
+      "draft_id": "1c69687a-0022-418b-8882-7320f02c8a4e",
+      "stage": "teacher",
+      "history_revision": 1,
+      "history_hash": "a151f93f1110d13af5c10f7072049ec1d03a75546b70e88102bd472fe7e4f918",
+      "reviewer_email": "teacher@digisan.test",
+      "reviewer_name": "Giáo viên local",
+      "outcome": "approved",
+      "comment": "",
+      "activity_hash": "0ab5b3ba51a32db221cb6e4a8b2719c76d30f3672edb156d4439a4be8a9851d9",
+      "reviewer_teacher_id": "2044b28a-a1f2-41a2-9066-5538ea182806"
+    }
+  ],
+  "trips": [
+    {
+      "id": "63e28873-f94b-4139-ac12-f23a2eed65aa",
+      "organization_id": "bebeb9b0-4c8d-44d4-b4fd-781aae85f0b2",
+      "class_id": "6a8bbc84-6059-42bd-aeb3-070d7262af67",
+      "script_draft_id": "1c69687a-0022-418b-8882-7320f02c8a4e",
+      "created_by_email": "teacher@digisan.test",
+      "name": "Khám phá Thành cổ Quảng Trị",
+      "scheduled_at": null,
+      "status": "in_progress",
+      "max_group_size": 6,
+      "script_history_revision": 1,
+      "script_history_hash": "a151f93f1110d13af5c10f7072049ec1d03a75546b70e88102bd472fe7e4f918",
+      "script_activity_hash": "0ab5b3ba51a32db221cb6e4a8b2719c76d30f3672edb156d4439a4be8a9851d9"
+    },
+    {
+      "id": "d39ecacc-f730-4ed7-b1c5-d83297ac6e2c",
+      "organization_id": "bebeb9b0-4c8d-44d4-b4fd-781aae85f0b2",
+      "class_id": "6a8bbc84-6059-42bd-aeb3-070d7262af67",
+      "script_draft_id": "1c69687a-0022-418b-8882-7320f02c8a4e",
+      "created_by_email": "teacher@digisan.test",
+      "name": "Hành trình ký ức Thành cổ",
+      "scheduled_at": null,
+      "status": "completed",
+      "max_group_size": 6,
+      "script_history_revision": 1,
+      "script_history_hash": "a151f93f1110d13af5c10f7072049ec1d03a75546b70e88102bd472fe7e4f918",
+      "script_activity_hash": "0ab5b3ba51a32db221cb6e4a8b2719c76d30f3672edb156d4439a4be8a9851d9"
+    }
+  ],
+  "trip_groups": [
+    {
+      "id": "39c9740e-ff67-4b1a-87ce-85908ef28f9e",
+      "trip_id": "63e28873-f94b-4139-ac12-f23a2eed65aa",
+      "name": "Hoa Phượng"
+    },
+    {
+      "id": "a300ffdc-99c6-4f68-ae9c-7a5599bb83e5",
+      "trip_id": "63e28873-f94b-4139-ac12-f23a2eed65aa",
+      "name": "Sông Thạch Hãn"
+    },
+    {
+      "id": "3a5c13f3-dce0-4736-a6f2-16ed0b3f0631",
+      "trip_id": "63e28873-f94b-4139-ac12-f23a2eed65aa",
+      "name": "Sen Hồng"
+    },
+    {
+      "id": "b811e685-2ca0-4a27-8504-4001de44e734",
+      "trip_id": "d39ecacc-f730-4ed7-b1c5-d83297ac6e2c",
+      "name": "Cỏ May"
+    }
+  ],
+  "group_work": [
+    {
+      "group_id": "a300ffdc-99c6-4f68-ae9c-7a5599bb83e5",
+      "stage": 0,
+      "answer": "Nhóm muốn tìm hiểu đời sống của những người ở Thành cổ trong mùa hè 1972 và sẽ tìm bằng chứng ở bảo tàng.",
+      "score": 8,
+      "graded_by": "teacher@digisan.test"
+    },
+    {
+      "group_id": "a300ffdc-99c6-4f68-ae9c-7a5599bb83e5",
+      "stage": 1,
+      "answer": "Nhóm sẽ ghi số hiệu, chất liệu và xuất xứ trên nhãn hiện vật để đối chiếu với tư liệu.",
+      "score": null,
+      "graded_by": null
+    },
+    {
+      "group_id": "b811e685-2ca0-4a27-8504-4001de44e734",
+      "stage": 0,
+      "answer": "Nhóm muốn tìm hiểu đời sống của những người ở Thành cổ trong mùa hè 1972 và sẽ tìm bằng chứng ở bảo tàng.",
+      "score": 8,
+      "graded_by": "teacher@digisan.test"
+    },
+    {
+      "group_id": "b811e685-2ca0-4a27-8504-4001de44e734",
+      "stage": 1,
+      "answer": "Nhóm sẽ ghi số hiệu, chất liệu và xuất xứ trên nhãn hiện vật để đối chiếu với tư liệu.",
+      "score": 9,
+      "graded_by": "teacher@digisan.test"
+    },
+    {
+      "group_id": "b811e685-2ca0-4a27-8504-4001de44e734",
+      "stage": 2,
+      "answer": "Tuyến tham quan nhắc đến 81 ngày đêm năm 1972. Nhóm ghi lại hai mốc thời gian để dựng trục sự kiện.",
+      "score": 8,
+      "graded_by": "teacher@digisan.test"
+    },
+    {
+      "group_id": "b811e685-2ca0-4a27-8504-4001de44e734",
+      "stage": 3,
+      "answer": "Nhóm so sánh đường tường và vị trí hào trên ảnh tư liệu, đồng thời ghi riêng những phần chưa đủ căn cứ.",
+      "score": 9,
+      "graded_by": "teacher@digisan.test"
+    },
+    {
+      "group_id": "b811e685-2ca0-4a27-8504-4001de44e734",
+      "stage": 4,
+      "answer": "Sau phút mặc niệm, nhóm chia sẻ lòng biết ơn với thế hệ sinh viên đã rời giảng đường.",
+      "score": 9,
+      "graded_by": "teacher@digisan.test"
+    },
+    {
+      "group_id": "b811e685-2ca0-4a27-8504-4001de44e734",
+      "stage": 5,
+      "answer": "Điều đọng lại là trách nhiệm gìn giữ ký ức. Nhóm sẽ kể lại hành trình qua những tư liệu đã đọc.",
+      "score": 10,
+      "graded_by": "teacher@digisan.test"
+    }
+  ],
+  "group_interactions": [
+    {
+      "group_id": "a300ffdc-99c6-4f68-ae9c-7a5599bb83e5",
+      "stage": 0,
+      "kind": "hint",
+      "question": null,
+      "response": "Tìm chi tiết liên quan trên bảng giới thiệu.",
+      "source_id": null
+    },
+    {
+      "group_id": "a300ffdc-99c6-4f68-ae9c-7a5599bb83e5",
+      "stage": 0,
+      "kind": "tutor",
+      "question": "Thành cổ Quảng Trị được giới thiệu như thế nào trong tài liệu?",
+      "response": "Trích đoạn liên quan trong tài liệu: “Thành cổ Quảng Trị gắn với cuộc chiến đấu 81 ngày đêm năm 1972.”",
+      "source_id": "0167601b-32d0-4049-9389-3c32e1c8aa40"
+    },
+    {
+      "group_id": "b811e685-2ca0-4a27-8504-4001de44e734",
+      "stage": 0,
+      "kind": "hint",
+      "question": null,
+      "response": "Tìm chi tiết liên quan trên bảng giới thiệu.",
+      "source_id": null
+    },
+    {
+      "group_id": "b811e685-2ca0-4a27-8504-4001de44e734",
+      "stage": 0,
+      "kind": "tutor",
+      "question": "Thành cổ Quảng Trị được giới thiệu như thế nào trong tài liệu?",
+      "response": "Trích đoạn liên quan trong tài liệu: “Thành cổ Quảng Trị gắn với cuộc chiến đấu 81 ngày đêm năm 1972.”",
+      "source_id": "0167601b-32d0-4049-9389-3c32e1c8aa40"
+    }
+  ]
+}

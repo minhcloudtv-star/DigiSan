@@ -310,6 +310,11 @@ export async function changeTripStatus(tripId: string, nextStatus: "planned" | "
       const groups = await client.query("SELECT 1 FROM trip_groups WHERE trip_id=$1 LIMIT 1", [tripId]);
       if (!groups.rowCount) throw new TripError("Cần tạo ít nhất một nhóm trước khi bắt đầu chuyến đi.");
       if (!(await isDraftReadyForTrip(trip.scriptDraftId, client))) throw new TripError("Kịch bản không còn đủ điều kiện sử dụng.");
+      if (trip.scriptSnapshot.extensions.journeyId) {
+        const configured=await client.query("SELECT stage FROM trip_checkpoints WHERE trip_id=$1 AND draft_id=$2 AND activity_hash=$3",
+          [tripId,trip.scriptDraftId,trip.scriptActivityHash]);
+        if(configured.rowCount!==trip.scriptSnapshot.tasks.length)throw new TripError("Cần cấu hình đủ điểm GPS của tuyến trước khi bắt đầu.");
+      }
       const snapshot = await loadScriptSnapshot(client, trip.scriptDraftId, trip.organizationId);
       if (snapshot.draft.historyRevision !== trip.scriptHistoryRevision || snapshot.historyHash !== trip.scriptHistoryHash ||
           snapshot.activityHash !== trip.scriptActivityHash || JSON.stringify(snapshot.draft.content) !== JSON.stringify(trip.scriptSnapshot)) {

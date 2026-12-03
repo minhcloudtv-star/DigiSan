@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useActionState } from "react";
 import { createTripAction, rotateTripJoinCodeAction } from "./actions";
 
@@ -22,6 +23,7 @@ export function TripCreateForm({
     <h2 className="text-xl font-semibold">Đã tạo chuyến đi</h2>
     <p className="mt-2">Mã tham gia chỉ hiển thị lần này. Hãy lưu lại hoặc cấp mã mới nếu bị mất.</p>
     <p className="my-4 rounded bg-emerald-50 p-4 text-center font-mono text-2xl tracking-widest">{state.joinCode}</p>
+    {state.qr && <Image src={state.qr} width={160} height={160} unoptimized alt="Mã QR cho nhóm tham gia"/>}
     <a className="underline" href={`/staff/trips/${state.tripId}`}>Mở chuyến đi</a>
   </section>;
 
@@ -59,6 +61,7 @@ export function TripCodePanel({ tripId, active }: { tripId: string; active: bool
   return <section className="mt-8 rounded border p-5">
     <h2 className="text-xl font-semibold">Mã tham gia</h2>
     {active ? <p className="mt-2">Đang có mã hiệu lực. Mã chỉ hiển thị lúc cấp; nếu cần khôi phục, hãy cấp lại để thu hồi mã cũ.</p> : <p className="mt-2">Chưa có mã hiệu lực.</p>}
+    {state.qr && <Image src={state.qr} width={160} height={160} unoptimized alt="Mã QR cho nhóm tham gia"/>}
     {state.joinCode && <p className="my-4 rounded bg-emerald-50 p-4 text-center font-mono text-2xl tracking-widest" aria-live="polite">{state.joinCode}</p>}
     {state.error && <p role="alert">{state.error}</p>}
     <form action={action}>

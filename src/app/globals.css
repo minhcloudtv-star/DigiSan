@@ -5,3 +5,45 @@ body {
   background: #f3f8f5;
   font-family: Arial, Helvetica, sans-serif;
 }
+.heritage {max-width:42rem;margin:0 auto;padding:1.25rem;background:#faf8f5;min-height:100vh;color:#202933}
+.heritage header {margin:1rem -1.25rem;padding:2rem 1.5rem;background:#353b2e;color:white}
+.heritage h1,.heritage h2 {font-family:Georgia,serif;line-height:1.2}
+.heritage h1 {font-size:2.25rem;margin:.65rem 0}
+.heritage h2 {font-size:1.5rem;margin:1rem 0}
+.heritage form,.heritage article {background:white;padding:1rem;margin:1rem 0;border:1px solid #ddd4c5}
+.heritage label,.heritage input,.heritage select,.heritage textarea {display:block;width:100%}
+.heritage input,.heritage select,.heritage textarea {border:1px solid #968b7c;padding:.75rem;margin:.4rem 0 1rem}
+.heritage button,.heritage .primary {display:inline-block;background:#92400e;color:white;padding:.8rem 1.2rem;border-radius:.3rem;cursor:pointer}
+.heritage button.secondary {color:#92400e;background:#f3ebdc}
+.heritage a {text-decoration:underline;text-underline-offset:.2em}
+.route-list {display:grid;gap:.65rem;margin:1.4rem 0}
+.heritage .route-list a {background:white;border-left:3px solid #c9bda9;text-decoration:none;padding:.85rem 1rem;font:1.15rem Georgia,serif}
+.route-list small,.credit {display:block;font:normal .78rem/1.5 Arial,sans-serif;color:#515a5d}
+.route-map {position:relative;isolation:isolate;overflow:hidden;display:grid;align-content:center;gap:2rem;min-height:210px;padding:1.25rem;background:#f5efe4;margin:1rem 0}
+.route-map .map-bg {object-fit:cover;filter:blur(3px);opacity:.33;z-index:-1}
+.stage-photo {width:100%;max-height:18rem;object-fit:cover}
+body {background:#faf8f5;color:#202933}
+.staff-shell aside {background:#353b2e;color:#f7f1e6;padding:1.25rem}
+.monogram {font:italic 2.5rem Georgia,serif;color:#f1dcb5}
+.staff-shell aside p {font-size:.75rem;letter-spacing:.15em}
+.staff-shell aside nav {display:flex;flex-wrap:wrap;gap:.8rem;margin-top:1rem}
+.staff-shell h1,.staff-shell h2 {font-family:Georgia,serif}
+.staff-shell button[class*="bg-emerald"],.staff-shell a[class*="bg-emerald"] {background:#92400e}
+.staff-shell :is(input,textarea,select) {background:white}
+@media(min-width:900px){.staff-shell {display:grid;grid-template-columns:230px minmax(0,1fr);min-height:100vh}.staff-shell aside {padding:2rem 1.5rem}.staff-shell aside nav {display:grid;gap:1.4rem;margin-top:3rem}}
+.map-markers {position:relative;height:100px}
+.map-markers svg {position:absolute;inset:0;height:100%;width:100%}
+.map-markers a {position:absolute;transform:translate(-50%,-50%);min-width:32px;height:44px;display:grid;place-items:center;color:white;text-decoration:none}
+.map-markers span {border:2px solid white;border-radius:50%;background:#353b2e;width:28px;height:28px;display:grid;place-items:center;font-size:.8rem;font-weight:bold}
+.map-markers [aria-current] span {background:#92400e;outline:1px solid #92400e}
+.route-map small,.route-map strong {display:block}.route-map small {color:#7a330c;font-size:.72rem;font-weight:650}
+@font-face{font-family:Inter;src:url('/fonts/inter.woff') format('woff');font-weight:100 900;font-display:swap}
+@font-face{font-family:Lora;src:url('/fonts/lora.woff') format('woff');font-weight:400 700;font-display:swap}
+body,.credit,.route-list small{font-family:Inter,Arial,sans-serif}
+.heritage h1,.heritage h2,.heritage .route-list a,.staff-shell h1,.staff-shell h2,.monogram{font-family:Lora,Georgia,serif}
+.staff-shell main:not(.heritage)>h1{padding:1.5rem;background:#353b2e;color:white;font-weight:500}
+.heritage:has(form) video{max-width:100%;margin-top:1rem}
+.heritage :focus-visible,.staff-shell :focus-visible{outline:3px solid #b35a24;outline-offset:3px}
+.certificate article {text-align:center;padding:3.5rem 2rem;border:5px double #92400e}
+.certificate h1,.certificate h2{margin:1.5rem 0;color:#684022}
+@media print{.certificate>a,.certificate>button{display:none}.certificate{max-width:none}.certificate article{break-inside:avoid}}

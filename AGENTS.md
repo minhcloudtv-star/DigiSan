@@ -87,7 +87,7 @@ Chạy tại thư mục gốc với Node.js 24 (`nvm use` nếu có nvm).
 - Giới hạn: nếu dữ liệu lịch sử đổi sau `fully_approved`, readiness bị vô hiệu nhưng chưa có luồng admin tái mở duyệt chuyên gia. Chưa triển khai chuyến đi M9.
 
 ## M9 — Chuyến đi và nhóm
-- M9 hoàn thành; mốc hiện tại là M10 — nhóm tham gia bằng mã/QR. Chưa thêm thư viện QR.
+- M9 hoàn thành. M10–M18 được theo dõi trong docs/PROGRESS.md; qrcode và jsQR được bổ sung ở M10.
 - Migrations `007_trips.sql` và `008_trip_group_guard.sql` thêm trips, groups, mã tham gia và DB guards; đã áp dụng TEST DB, DB ứng dụng cần chạy `npm run db:migrate`.
 - Teacher tạo/quản lý chuyến đi của mình trong tổ chức; admin quản lý mọi chuyến; expert/khách bị chặn. Người tạo nhận diện bằng email tài khoản, không cần thêm liên kết M4.
 - Mỗi chuyến ghim snapshot kịch bản, nguồn, revision và fingerprint. Tạo/sửa/bắt đầu gọi `isDraftReadyForTrip` của M8; không viết lại điều kiện duyệt hai bước.

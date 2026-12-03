@@ -27,3 +27,23 @@ export async function createDraft(form: FormData) {
     redirect(`/staff/scripts/new?error=${encodeURIComponent(message)}`);
   }
 }
+
+export async function importJourney(form:FormData) {
+  const account=await requireAccount();
+  const {findJourney,customizeJourney}=await import("@/lib/journeys/catalog");
+  const {findSourceDocuments,saveDraft}=await import("@/lib/scripts/repository");
+  const org=accountOrganizationId(account,String(form.get("organizationId")??""));
+  const journey=findJourney(form.get("journey"));
+  const source=String(form.get("source")??"");
+  if(!org||!validOrganizationId(org)||!journey||!validOrganizationId(source))redirect("/staff/scripts/new?error="+encodeURIComponent("Chọn tổ chức, tuyến và tài liệu nguồn."));
+  const docs=await findSourceDocuments(org,[source]);
+  if(docs.length!==1)redirect("/staff/scripts/new?error="+encodeURIComponent("Tài liệu không thuộc tổ chức."));
+  const minutes=Number(form.get("minutes")||60);
+  const selected=journey.id==="J10"?customizeJourney(journey,String(form.get("theme")||"people"),[30,60,90].includes(minutes)?minutes:60,form.get("walk")==="short"):journey;
+  const stages=selected.stops.filter(s=>s.poi!==0);
+  const content={schemaVersion:1 as const,title:journey.title,synopsis:journey.desc,story:journey.desc,
+    extensions:{journeyId:journey.id,stagePhotos:stages.map(s=>s.photo)},tasks:stages.map(s=>({title:s.name,content:"Đọc tài liệu của đoàn và quan sát tại điểm.",question:s.question,
+    hints:["Tìm chi tiết liên quan trên bảng giới thiệu.","Đối chiếu quan sát với một đoạn trong tài liệu nguồn."],sourceIds:[source],unverifiedClaims:[]}))};
+  const id=await saveDraft({organizationId:org,content,sourceIds:[source],createdBy:account.email,provider:"heritage",model:"catalog-v1",inputTokens:0,outputTokens:0,costUsd:0});
+  redirect("/staff/scripts/"+id);
+}

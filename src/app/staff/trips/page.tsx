@@ -1,3 +1,4 @@
+import { displayLabel } from "@/lib/legacy-label";
 import Link from "next/link";
 import { requireAccount } from "@/lib/auth/session";
 import { listTrips, TripError } from "@/lib/trips/repository";
@@ -19,7 +20,7 @@ export default async function TripsPage() {
       <Link className="rounded bg-emerald-800 px-4 py-3 text-white" href="/staff/trips/new">Tạo chuyến đi</Link>
     </div>
     {trips.length ? <ul className="space-y-4">{trips.map((trip) => <li key={trip.id} className="rounded border p-4">
-      <Link className="text-lg font-semibold underline" href={`/staff/trips/${trip.id}`}>{trip.name}</Link>
+      <Link className="text-lg font-semibold underline" href={`/staff/trips/${trip.id}`}>{displayLabel(trip.name)}</Link>
       <p>{trip.className} · {trip.organizationName} · {statusLabels[trip.status]}</p>
       {trip.scheduledAt && <p>Thời gian: {new Intl.DateTimeFormat("vi-VN", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Ho_Chi_Minh" }).format(trip.scheduledAt)}</p>}
       {account.role === "admin" && <p className="text-sm">Tạo bởi {trip.createdByEmail}</p>}

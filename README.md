@@ -1,20 +1,32 @@
 # AI HERITAGE
 
 Nền tảng hỗ trợ học tập về di sản, thí điểm tại Thành cổ Quảng Trị.
-M1 cung cấp trang chủ tiếng Việt và bộ khung Next.js App Router, TypeScript, Tailwind CSS.
 
-## Chạy tại máy
+## Khởi động trên máy mới
 
-Dùng Node.js 24.x và npm. Nếu có nvm, chạy `nvm use` trước.
+Cần Node.js 24.x, Bash và Docker với Compose v2 trở lên. Chạy tại thư mục gốc của dự án, có kết nối mạng trong lần cài đầu. Cần cổng 3000 cho web và 15433 cho PostgreSQL trên cấu hình mới.
 
 ```bash
-npm ci
-npx playwright install chromium
-npm run dev
+./scripts/start-local.sh
 ```
 
-Mở http://localhost:3000. M1 chưa cần API key hoặc biến môi trường.
-Không đưa secret vào Git; `.env` đã được bỏ qua.
+Script tạo khóa và mật khẩu ngẫu nhiên nếu chưa có `.env`, build container web, khởi động PostgreSQL, áp dụng migration và nạp chuyến Thành cổ. Mở [trang chủ](http://127.0.0.1:3000). Dữ liệu nằm trong Docker volume. Chạy lại lệnh trên sau khi cập nhật mã nguồn để build lại ứng dụng và tiếp tục dùng dữ liệu cũ.
+
+- Nếu đã có `.env`, script dùng cấu hình hiện tại. Cổng DB được lấy từ `DATABASE_URL`. Với DB cũ đã có chuyến, tiếp tục dùng mã tham gia và mật khẩu hiện hành.
+- Máy mới lưu mật khẩu trong `.local/accounts-*/admin-password`, `teacher-password` và `expert-password` cùng thư mục. Tài khoản tương ứng là `admin@digisan.test`, `teacher@digisan.test`, `expert@digisan.test`. Máy đã cấu hình trước đây có thể dùng mật khẩu tại `~/.config/digisan/`.
+- Xem mã nhóm và nhật ký khởi động bằng `docker compose logs web`. Nếu mã đã được cấp lại, giáo viên có thể cấp mã mới ở trang quản lý chuyến.
+- Muốn chạy Next.js trực tiếp bằng npm trên máy, chạy `docker compose stop web` nếu container web đang mở, rồi `./scripts/start-local.sh --host`. Chế độ này dùng chung PostgreSQL và giữ terminal mở. Dừng bằng Ctrl+C.
+- Dừng bản container bằng `docker compose --profile local stop web db`. Muốn đổi cổng web, chạy `WEB_PORT=3001 ./scripts/start-local.sh` rồi mở cổng tương ứng.
+
+## Trình diễn một chuyến học
+
+1. Mở [thư viện](http://127.0.0.1:3000/journeys), chọn **81 ngày đêm – Dấu ấn lịch sử**. Chọn một chặng khác để xem ảnh và câu hỏi thay đổi.
+2. Trong cửa sổ thường, [đăng nhập](http://127.0.0.1:3000/login) với vai giáo viên. Mở [theo dõi chuyến Khám phá Thành cổ Quảng Trị](http://127.0.0.1:3000/staff/trips/63e28873-f94b-4139-ac12-f23a2eed65aa/learning). Nhóm Sông Thạch Hãn đã nộp hai bài, có một bài chờ chấm.
+3. Trong cửa sổ riêng tư, mở [trang tham gia](http://127.0.0.1:3000/join), nhập mã do script in ra, chọn **Hoa Phượng**, nhập số học sinh rồi bấm **Vào nhóm**. Nếu nhóm đã có thiết bị, dùng nhóm Sen Hồng hoặc cấp mã đổi thiết bị từ cửa sổ giáo viên.
+4. Bấm **Check-in GPS**. Trong môi trường phát triển, nhiệm vụ mở ngay cả khi trình duyệt chặn vị trí. Nhóm vẫn cần phiên hợp lệ, chuyến đang diễn ra và làm đúng thứ tự chặng. Khi chạy bản production, ứng dụng yêu cầu quyền vị trí và kiểm tra tọa độ, sai số, thời điểm đo cùng bán kính do giáo viên cấu hình.
+5. Chọn **Xin gợi ý tiếp theo**, hỏi một câu về Thành cổ và mở nguồn trong **Ba lô tư liệu**. Khi chưa cấu hình DeepSeek, hệ thống tra cứu trích đoạn tài liệu đã duyệt. Nhập câu trả lời và bấm **Lưu và tiếp tục**.
+6. Trong cửa sổ giáo viên bấm **Cập nhật tiến độ**, mở bài vừa nộp, nhập điểm rồi bấm **Lưu điểm**. Tải lại trang nhóm để xem kết quả.
+7. Mở [báo cáo Hành trình ký ức Thành cổ](http://127.0.0.1:3000/staff/trips/d39ecacc-f730-4ed7-b1c5-d83297ac6e2c/learning) để xem nhóm Cỏ May đã hoàn thành 6 chặng, đạt 53/60 điểm. Nếu muốn cấp bản ghi nhận cho nhóm đang trình diễn, nộp đủ 6 bài rồi để giáo viên hoàn tất chuyến. Sau đó nhóm mở bản ghi nhận từ trang kết quả.
 
 ## Kiểm tra
 
@@ -239,3 +251,15 @@ npm run typecheck
 ```
 
 M10 bổ sung luồng tham gia bằng mã/QR, giới hạn thử mã và xử lý đổi thiết bị; không thuộc M9.
+
+## Chạy luồng học tập M10–M18
+
+1. Dùng Node.js 24, chạy `npm ci`, khởi động hai DB, áp dụng `npm run db:migrate` và `npm run db:migrate:test`.
+2. Mở `/journeys` để xem 12 tuyến, chọn số chặng trên sơ đồ để đổi ảnh, hoặc mở J10 để tùy chọn thời lượng và chủ đề.
+3. Tại khu vực kịch bản, chọn một tổ chức, nguồn lịch sử và hành trình để tạo bản nháp. Admin phân công chuyên gia; chuyên gia duyệt lịch sử và giáo viên duyệt hoạt động.
+4. Tạo chuyến, chọn lớp và kịch bản đã duyệt. Thêm nhóm, mở **Điểm GPS, theo dõi nhóm và báo cáo** để cấu hình tọa độ và bán kính. Với tuyến thư viện, cần đủ điểm GPS trước khi bắt đầu. Lưu mã chữ hoặc QR lúc cấp.
+5. Học sinh mở `/join`, nhập mã hoặc dùng camera, chọn nhóm và khai số người. Mã nhận nhóm có hiệu lực trong chuyến đã lên kế hoạch hoặc đang diễn ra. Giáo viên có thể cấp mã đổi thiết bị một lần trong 10 phút.
+6. Sau check-in, nhóm nộp bài, hỏi từ nguồn đã duyệt và xin gợi ý. Giáo viên chấm điểm và xem báo cáo ngay trong chuyến. Kết quả giữ 90 ngày sau khi kết thúc.
+7. Để kiểm tra bản production, chạy `npm run build`, sau đó `M2_TEST_PRODUCTION=1 npm test -- --workers=1` và `M2_TEST_PRODUCTION=1 npm run test:organizations:db-error -- --workers=1`. Các test dùng DB riêng và vị trí mô phỏng.
+
+Khi chạy sau reverse proxy tin cậy có ghi đè X-Real-IP, có thể bật TRUST_JOIN_PROXY=1 để áp dụng ngưỡng thử mã theo địa chỉ mạng. Mặc định máy chủ dùng chung một ngưỡng mạng 100 lần sai/10 phút cùng ngưỡng thiết bị 5 lần sai/10 phút.

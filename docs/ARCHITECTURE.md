@@ -1,6 +1,6 @@
 # Kiến trúc hiện tại — AI HERITAGE
 
-Tài liệu này mô tả hiện trạng M1–M6, không phải kiến trúc đích của toàn sản phẩm.
+Ứng dụng chạy nghiệp vụ phía server trong Next.js và lưu dữ liệu bằng PostgreSQL.
 
 ## Ứng dụng
 
@@ -25,10 +25,11 @@ Tài liệu này mô tả hiện trạng M1–M6, không phải kiến trúc đ�
 - Dev và build gọi Next.js với Webpack theo scripts trong `package.json`.
 - Không có FastAPI, ORM, pgvector, RAG hoặc dịch vụ bản đồ trong hiện trạng M1–M6; DeepSeek API được gọi trực tiếp bằng `fetch`, không thêm SDK.
 
-## Giới hạn đã biết
+## Duyệt, chuyến đi và học tập
 
-- Phiên đăng nhập mất khi restart và không dùng chung giữa nhiều tiến trình; chưa có giới hạn thử sai.
-- Tài khoản teacher/expert cần `organizationId` trong `AUTH_ACCOUNTS`; chưa liên kết với hồ sơ giáo viên.
-- M6 nhận bài viết dán thủ công, không tải URL và không xác minh độc lập nhà xuất bản.
-- Không có duyệt nội dung hai bước hoặc chat AI; đây là mốc sau M6.
-- M6–M18 trong `PROGRESS.md` là các mốc chức năng/tích hợp còn lại.
+- Migrations 005–008 quản lý duyệt hai bước, phiên bản kịch bản, chuyến, nhóm và mã. Chuyến ghim nội dung và tư liệu trước khi bắt đầu.
+- `src/lib/participation` kiểm tra mã, chữ ký phiếu chọn nhóm, giới hạn thử mã, sức chứa và thiết bị đang giữ phiên. PostgreSQL khóa bản ghi khi nhiều thiết bị nhận cùng một nhóm.
+- `src/lib/journeys` chứa tuyến và nguồn ảnh. Ảnh, font và giấy phép font được phục vụ từ thư mục public. Sơ đồ chỉ thể hiện thứ tự điểm.
+- `src/lib/learning` kiểm tra quyền theo phiên nhóm hoặc người quản lý chuyến, kiểm tra GPS trước khi mở nhiệm vụ, lưu bài làm và truy xuất nguồn đã duyệt. Điểm GPS được cấu hình theo chuyến và phiên bản kịch bản.
+- Bài làm, lượt tương tác và điểm gắn với nhóm. Hệ thống chặn đọc sau 90 ngày từ khi hoàn tất hoặc hủy. Khi server hoạt động, tác vụ khởi động và tác vụ mỗi giờ dọn các bản ghi hết hạn. Quá trình dọn giữ lại hồ sơ chuyến và cấu hình nhóm của M9.
+- Phiên người phụ trách M2 vẫn nằm trong bộ nhớ một tiến trình. Phiên thiết bị nhóm lưu dạng hash trong DB. Camera và GPS dùng quyền trình duyệt, cần HTTPS khi truy cập từ điện thoại qua mạng.
