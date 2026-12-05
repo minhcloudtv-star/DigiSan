@@ -24,7 +24,7 @@
 
 ### Nên có
 
-- Chưa có tính năng nào được xác nhận ở mức này.
+- **Evaluator Agent (đề xuất sau M18):** phản hồi sớm cho bài tự luận ngắn hoặc ảnh hiện vật theo tiêu chí chấm đã duyệt. Điểm và huy hiệu cập nhật theo quy tắc của nhiệm vụ sau khi kết quả được chốt. Giáo viên rà soát các ca cần xác nhận.
 
 ### Để sau
 
@@ -87,13 +87,46 @@
 - Thanh toán, bán vé, tích hợp hệ thống nhà trường.
 - Chế độ hoạt động khi mất mạng.
 
-## 7. Tech stack đề xuất — chưa xác nhận
+## 7. Tech stack hiện tại
 
-- **Next.js, TypeScript, Tailwind CSS:** xây dựng giao diện web app cho học sinh và người phụ trách.
-- **Python, FastAPI:** triển khai nghiệp vụ backend và tích hợp AI.
-- **PostgreSQL:** lưu dữ liệu tổ chức, chuyến đi, nhóm, nội dung và kết quả.
-- **pgvector và LLM/RAG:** tìm kiếm tài liệu liên quan để hỗ trợ AI trả lời dựa trên nguồn được duyệt.
-- **PostGIS:** hỗ trợ kiểm tra vị trí GPS và khoảng cách tới điểm nhiệm vụ.
-- **Vitest, Playwright, pytest:** đề xuất kiểm thử giao diện, luồng người dùng và backend; chưa được xác nhận.
-- Nhà cung cấp LLM, bản đồ và dịch vụ triển khai chưa chốt.
+- Next.js, TypeScript và Tailwind CSS phục vụ giao diện. Next.js xử lý nghiệp vụ phía server, kể cả kiểm tra điều kiện GPS để mở nhiệm vụ.
+- PostgreSQL lưu tổ chức, chuyến đi, nhóm, nội dung và kết quả.
+- DeepSeek được gọi qua `fetch`. AI Tutor hiện tìm theo từ khóa trong tài liệu đã ghim cho chuyến.
+- Playwright kiểm thử luồng người dùng trên Chromium ở cấu hình máy tính và điện thoại.
+- Thiết kế AI Explorer ở mục 8 có thể thử nghiệm trên nền hiện tại. Việc mở rộng công nghệ truy xuất sẽ được xem xét dựa trên kết quả thí điểm.
+
+## 8. AI Explorer — đề xuất mở rộng sau M18
+
+AI Explorer hướng nhóm chủ động quan sát hiện vật và giải mã nhiệm vụ tại điểm tham quan. Khi nhóm mở chặng bằng GPS, hệ thống dùng bối cảnh và nhân vật của kịch bản đã duyệt để dẫn chuyện, gợi ý và trả lời.
+
+| Thành phần | Yêu cầu |
+| --- | --- |
+| **Supervisor** | Nút **Xin gợi ý** vào thẳng luồng gợi ý. Câu hỏi tự do qua kiểm tra theo quy tắc và phân loại bằng LLM nhỏ. Câu hỏi lạc đề, thiếu trang nghiêm hoặc xin đáp án được hướng về nhiệm vụ bằng phản hồi phù hợp. |
+| **Hint Agent** | Chọn trong ba cấp gợi ý Socratic đã duyệt trong Quest Studio, dựa trên số lần trả lời sai được xác nhận. Khi nhiệm vụ chưa xác định đúng/sai, mở tuần tự theo số lần xin. Mỗi cấp hướng nhóm quan sát hoặc suy luận tại điểm và giữ kín đáp án. |
+| **Historian Agent** | Giải đáp theo giọng nhân vật và dẫn nguồn. Chỉ dùng đoạn trích từ tư liệu được Ban quản lý di tích duyệt cho mục đích hỏi đáp, đúng phiên bản nguồn của chuyến. Báo thiếu căn cứ khi kho nguồn không hỗ trợ câu trả lời. |
+| **Evaluator Agent (tùy chọn)** | Đánh giá bài tự luận ngắn hoặc ảnh hiện vật theo rubric đã duyệt. Phản hồi theo từng tiêu chí, chuyển ca chưa chắc chắn cho giáo viên và áp dụng điểm, huy hiệu theo kết quả đã chốt. J04 giữ nhật ký tri ân không chấm điểm. |
+
+### Tiêu chí nghiệm thu cho phần mở rộng
+
+- Kiểm thử nút gợi ý đi đúng tuyến với 0 lượt gọi LLM, gợi ý lên cấp đúng trạng thái nhóm và các ca xin đáp án không làm lộ đáp án qua gợi ý, chat hoặc trích đoạn.
+- Bộ câu hỏi thí điểm bao gồm câu đúng phạm vi, lạc đề, thiếu trang nghiêm, thiếu nguồn và yêu cầu dùng nguồn ngoài phạm vi. Kiểm tra điều phối, giọng nhập vai và căn cứ của câu trả lời, kể cả khi mô hình không phản hồi.
+- Nếu bật Evaluator, đối chiếu kết quả với bài mẫu do giáo viên chấm. Kiểm tra ca đưa về giáo viên, gửi lại cùng bài và điều chỉnh điểm. Mỗi bài đã chốt chỉ được tính một lần.
+- Đo giả thuyết giảm 50–60% lượt gọi mô hình và mục tiêu phản hồi dưới 2 giây tại thực địa theo cách đo trong [kiến trúc AI Explorer](ARCHITECTURE.md#ai-explorer--kiến-trúc-đề-xuất-sau-m18).
+
+## 9. Quest Studio — đề xuất mở rộng sau M18
+
+Quest Studio giúp giáo viên và cán bộ di tích chuyển tư liệu thành kịch bản tham quan trong ứng dụng mà không cần lập trình. Mục tiêu thí điểm là hoàn thành một kịch bản mẫu trong vài giờ. Đo tổng thời gian từ khi nhập tư liệu đến khi xuất bản, ghi riêng thời gian thao tác và thời gian chờ duyệt.
+
+| Lớp | Yêu cầu |
+| --- | --- |
+| **1. Chuẩn bị tài liệu** | Nhập và chuẩn hóa tư liệu, lưu liên kết đến bản gốc, phiên bản và quyền sử dụng. Người có thẩm quyền kiểm tra tư liệu trước khi đưa vào kho dùng cho RAG. |
+| **2. Tạo, rà soát và xuất bản** | AI tạo bản nháp từ kho đã duyệt, đối chiếu từng nhận định với đoạn nguồn gốc và sửa qua vòng lặp có giới hạn. Admin kiểm tra hồ sơ và quyền sử dụng, chuyên gia duyệt lịch sử, giáo viên duyệt hoạt động. AI Explorer sử dụng đúng phiên bản đã qua ba tầng và được xuất bản cho chuyến. |
+
+### Tiêu chí nghiệm thu cho phần mở rộng
+
+- Với bộ tư liệu mẫu, người duyệt truy ngược từ nhận định đến đúng đoạn và phiên bản gốc. Nguồn chưa duyệt hoặc ngoài phạm vi sử dụng không xuất hiện trong kết quả truy xuất.
+- Chuyên gia chấm bộ mẫu gồm nhận định có căn cứ, thiếu căn cứ, mâu thuẫn và trường hợp OCR đọc sai tên riêng hoặc niên đại. Đo tỷ lệ AI phát hiện các lỗi đó và kiểm tra mọi cảnh báo lịch sử đã được xử lý trước khi xuất bản.
+- Kiểm thử bỏ qua tầng duyệt, duyệt sai vai trò, thay đổi phiên bản sau duyệt và gửi lại quyết định. Kiểm tra Explorer đọc đúng kịch bản, gợi ý và nguồn đã ghim, đồng thời giữ kín đáp án và rubric nội bộ đối với học sinh.
+
+Xem [kiến trúc Quest Studio](ARCHITECTURE.md#quest-studio--kiến-trúc-đề-xuất-sau-m18).
 

@@ -236,3 +236,19 @@ Bộ kiểm thử xuyên suốt gồm tải tài liệu, soạn nháp bằng moc
 - Việc cần làm: chạy luồng tài liệu → soạn → duyệt hai bước → tạo chuyến đi → tham gia → bản đồ/GPS → nhiệm vụ/AI → kết quả/báo cáo; kiểm tra quyền các màn hình.
 - Tiêu chí xong: luồng hoàn tất với dữ liệu kiểm thử; đạt toàn bộ tiêu chí SPEC §5 và các quy tắc đã chốt; test/lint pass, ghi nhận kết quả thực tế trước khi đề nghị nghiệm thu.
 
+## Sau M18 — AI Explorer (đã ghi nhận thiết kế, chờ triển khai)
+
+1. **Supervisor và Hint Agent.** Tận dụng gợi ý đã duyệt của M15. Chốt ba cấp Socratic cho chặng thí điểm trong Quest Studio, quy tắc xác nhận trả lời sai và bộ câu hỏi tiếng Việt để kiểm thử điều phối.
+2. **Historian Agent.** Tận dụng truy xuất trích đoạn M14. Chốt quy trình Ban quản lý duyệt kho và phạm vi nguồn ghim theo chặng cho `search_verified_archive`. Kiểm thử trích dẫn, câu thiếu căn cứ, trường hợp lộ đáp án và đo số lượt gọi mô hình, độ trễ tại thực địa.
+3. **Evaluator Agent (tùy chọn).** Thử nghiệm bài tự luận với rubric và kết quả chấm mẫu của giáo viên. Ảnh hiện vật, cập nhật điểm tự động và huy hiệu triển khai sau khi chốt điều kiện đánh giá, chính sách điểm và xử lý ảnh.
+
+Xem [yêu cầu và tiêu chí nghiệm thu](SPEC.md#8-ai-explorer--đề-xuất-mở-rộng-sau-m18) và [thiết kế AI Explorer](ARCHITECTURE.md#ai-explorer--kiến-trúc-đề-xuất-sau-m18).
+
+## Sau M18 — Quest Studio (đã ghi nhận thiết kế, chờ triển khai)
+
+1. **Kho tư liệu có kiểm duyệt.** Bắt đầu từ tài liệu văn bản M5. Chốt metadata, người duyệt và quyền dùng cho soạn kịch bản hoặc hỏi đáp. Dùng kho này làm nguồn thí điểm cho Historian. Đánh giá parser, OCR và tìm kiếm vector trên cùng bộ tư liệu trước khi chọn công nghệ.
+2. **Tạo và rà soát.** Tận dụng luồng JSON và theo dõi chi phí của M6. Thử vòng tạo–rà soát có giới hạn, đối chiếu cảnh báo với đánh giá của chuyên gia và đo thời gian soạn. So sánh phương án điều phối, mô hình và chất lượng Structured Output trước khi chốt.
+3. **Kiểm duyệt và bàn giao cho Explorer.** Bổ sung bước admin kiểm tra hồ sơ trước hai bước chuyên gia và giáo viên của M7–M8. Kiểm thử xuất bản theo phiên bản, ghi vết duyệt và ghim snapshot kịch bản, gợi ý, nguồn cho chuyến thí điểm.
+
+Xem [yêu cầu và tiêu chí nghiệm thu](SPEC.md#9-quest-studio--đề-xuất-mở-rộng-sau-m18) và [thiết kế Quest Studio](ARCHITECTURE.md#quest-studio--kiến-trúc-đề-xuất-sau-m18).
+
